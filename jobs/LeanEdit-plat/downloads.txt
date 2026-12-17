@@ -1,0 +1,4 @@
+07000302f94de65cd8ac6296a4a3214ec76a757c762f090cd7fe08152d3b40fe https://verilib.org/v2/repo/5483/releases/7bb8476775f6fe0e8136fb4a5cd68552558cfac9/files/macos-arm64/LeanEdit-macos-arm64.dmg
+62ebfb05212eec4397a4c9c79241e0f5fc1756a2dd382c4c22267a780aa765d2 https://verilib.org/v2/repo/5483/releases/7bb8476775f6fe0e8136fb4a5cd68552558cfac9/files/macos-arm64/LeanEdit-macos-arm64.zip
+2136fa7911465498c68b02d87ed5eaf790625707ff83c3bfc54ea64d53e043d5 https://verilib.org/v2/repo/5483/releases/7bb8476775f6fe0e8136fb4a5cd68552558cfac9/files/macos-arm64/SHA256SUMS
+61d33e416b9d82446a48bcad4a282e3fd02aa3b52c8c7d967494a2c95f35f8a2 https://verilib.org/v2/repo/5483/releases/7bb8476775f6fe0e8136fb4a5cd68552558cfac9/files/macos-arm64/SHA256SUMS.asc
