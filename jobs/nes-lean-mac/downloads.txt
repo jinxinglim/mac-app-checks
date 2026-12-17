@@ -1,0 +1,4 @@
+3738fdd79484c203fe5eaa1b53c80eb6546e13fc6c279c9aaab414ec31ac8b88 https://verilib.org/v2/repo/5475/releases/dc27d18a743d765cb5d1b648dbb939aca3482ace/files/macos-arm64/nes-lean-macos-arm64.dmg
+ba534fd5723d70b5df8a3b898ab408c819c0fdca9a5ee7550b4ae6c2cb878d18 https://verilib.org/v2/repo/5475/releases/dc27d18a743d765cb5d1b648dbb939aca3482ace/files/macos-arm64/nes-lean-macos-arm64.zip
+8a0ef19ae59c0b57a49a4f7a7ef8b196d3fa8bc8c2d872b5703d02685ee17277 https://verilib.org/v2/repo/5475/releases/dc27d18a743d765cb5d1b648dbb939aca3482ace/files/macos-arm64/SHA256SUMS
+ae71070229ff805c578eb286d18150bece9a29d8e8eee9b9f83130a21c749abf https://verilib.org/v2/repo/5475/releases/dc27d18a743d765cb5d1b648dbb939aca3482ace/files/macos-arm64/SHA256SUMS.asc
