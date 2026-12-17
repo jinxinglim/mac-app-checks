@@ -1,5 +1,6 @@
 #!/bin/bash
-# SafePDF, published macOS build: a first run of checks on one Mac.
+# SafePDF, published macOS build: a second, shorter run on one Mac (copy, find, save, open
+# dialog, a link, first start of a downloaded copy).
 # Every check prints a line "=== ID what" and the exit codes of its commands; the script keeps
 # going when a command fails. Inputs: $DL (published files), $OUT (collected), $JOBDIR (this folder).
 export LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 PYTHONDONTWRITEBYTECODE=1
@@ -15,7 +16,7 @@ N=0; P=""; LPID=""; OPID=""; SAVED=""; READY=0
 
 # ---------------------------------------------------------------- helper files
 cat > "$T/helper.c" <<'EOF_C'
-/* Lists on-screen windows, prints the display size, clicks at a point. */
+/* Lists on-screen windows, prints the display size, clicks at a point, presses keys, types text. */
 #include <ApplicationServices/ApplicationServices.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -56,6 +57,32 @@ static void windows(void) {
   }
   CFRelease(list);
 }
+static void keypress(int code, CGEventFlags flags) {
+  CGEventRef d = CGEventCreateKeyboardEvent(NULL, (CGKeyCode)code, true);
+  CGEventRef u = CGEventCreateKeyboardEvent(NULL, (CGKeyCode)code, false);
+  if (d && u) {
+    CGEventSetFlags(d, flags); CGEventSetFlags(u, flags);
+    CGEventPost(kCGHIDEventTap, d); usleep(20000); CGEventPost(kCGHIDEventTap, u);
+  }
+  if (d) CFRelease(d);
+  if (u) CFRelease(u);
+  usleep(80000);
+}
+static void typetext(const char *s) {
+  CFStringRef str = CFStringCreateWithCString(NULL, s, kCFStringEncodingUTF8);
+  if (!str) return;
+  for (CFIndex i = 0; i < CFStringGetLength(str); i++) {
+    UniChar c = CFStringGetCharacterAtIndex(str, i);
+    CGEventRef d = CGEventCreateKeyboardEvent(NULL, 0, true), u = CGEventCreateKeyboardEvent(NULL, 0, false);
+    if (d && u) {
+      CGEventKeyboardSetUnicodeString(d, 1, &c); CGEventKeyboardSetUnicodeString(u, 1, &c);
+      CGEventPost(kCGHIDEventTap, d); usleep(15000); CGEventPost(kCGHIDEventTap, u); usleep(25000);
+    }
+    if (d) CFRelease(d);
+    if (u) CFRelease(u);
+  }
+  CFRelease(str);
+}
 int main(int argc, char **argv) {
   const char *what = argc > 1 ? argv[1] : "";
   double x = argc > 2 ? atof(argv[2]) : 0, y = argc > 3 ? atof(argv[3]) : 0;
@@ -67,6 +94,16 @@ int main(int argc, char **argv) {
     mouse(kCGEventMouseMoved, x, y);
     mouse(kCGEventLeftMouseDown, x, y);
     mouse(kCGEventLeftMouseUp, x, y);
+  } else if (!strcmp(what, "key")) {
+    CGEventFlags f = 0;
+    const char *m = argc > 3 ? argv[3] : "";
+    if (strstr(m, "cmd")) f |= kCGEventFlagMaskCommand;
+    if (strstr(m, "shift")) f |= kCGEventFlagMaskShift;
+    if (strstr(m, "opt")) f |= kCGEventFlagMaskAlternate;
+    if (strstr(m, "ctrl")) f |= kCGEventFlagMaskControl;
+    keypress(argc > 2 ? atoi(argv[2]) : 0, f);
+  } else if (!strcmp(what, "type")) {
+    if (argc > 2) typetext(argv[2]);
   } else return 2;
   return 0;
 }
@@ -192,32 +229,32 @@ cat > "$T/key.applescript" <<'EOF_AS'
 -- key.applescript PID code|text VALUE [MODIFIERS]: a key press or typed text for a process.
 on run argv
   set pid to (item 1 of argv) as integer
-  set kind to item 2 of argv
-  set v to item 3 of argv
-  set ms to ""
-  if (count of argv) > 3 then set ms to item 4 of argv
-  set mods to {}
-  if ms contains "cmd" then set end of mods to command down
-  if ms contains "shift" then set end of mods to shift down
-  if ms contains "opt" then set end of mods to option down
-  if ms contains "ctrl" then set end of mods to control down
+  set keyMode to item 2 of argv
+  set keyValue to item 3 of argv
+  set modText to ""
+  if (count of argv) > 3 then set modText to item 4 of argv
+  set modList to {}
+  if modText contains "cmd" then set end of modList to command down
+  if modText contains "shift" then set end of modList to shift down
+  if modText contains "opt" then set end of modList to option down
+  if modText contains "ctrl" then set end of modList to control down
   tell application "System Events"
     set p to first process whose unix id is pid
     if frontmost of p is false then
       set frontmost of p to true
       delay 0.3
     end if
-    if kind is "code" then
-      if mods is {} then
-        key code (v as integer)
+    if keyMode is "code" then
+      if modList is {} then
+        key code (keyValue as integer)
       else
-        key code (v as integer) using mods
+        key code (keyValue as integer) using modList
       end if
     else
-      if mods is {} then
-        keystroke v
+      if modList is {} then
+        keystroke keyValue
       else
-        keystroke v using mods
+        keystroke keyValue using modList
       end if
     end if
   end tell
@@ -770,11 +807,15 @@ shot() { N=$((N+1)); local f; f=$(printf '%03d-%s.png' "$N" "$1"); sleep "${2:-0
 osa_out() { [ -s "$W/osa.txt" ] && sed 's/^/  /' "$W/osa.txt" | head -5; [ "$1" -eq 0 ] || echo "  exit=$1"; }
 front() { lim 8 osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $1) to true" >/dev/null 2>&1; sleep 0.3; }
 menu() { echo "menu: $2 > $3"; lim 12 osascript "$T/menu.applescript" "$1" "$2" "$3" > "$W/osa.txt" 2>&1; osa_out $?; sleep "${4:-0.9}"; }
-keycode() { echo "key: code $2 ${3:-}"; lim 10 osascript "$T/key.applescript" "$1" code "$2" "${3:-}" > "$W/osa.txt" 2>&1; osa_out $?; sleep 0.5; }
-keych() { echo "key: $2 with $3"; lim 10 osascript "$T/key.applescript" "$1" text "$2" "$3" > "$W/osa.txt" 2>&1; osa_out $?; sleep 0.6; }
+kc_of() { case "$1" in a) echo 0;; c) echo 8;; g) echo 5;; v) echo 9;; w) echo 13;; =) echo 24;; *) echo "";; esac; }
+keycode() { echo "key: code $2 ${3:-}"; lim 10 osascript "$T/key.applescript" "$1" code "$2" "${3:-}" > "$W/osa.txt" 2>&1; local c=$?; osa_out $c
+  if [ $c -ne 0 ]; then front "$1"; "$T/helper" key "$2" "${3:-}"; echo "  (sent as a CGEvent: exit=$?)"; fi; sleep 0.5; }
+keych() { echo "key: $2 with $3"; lim 10 osascript "$T/key.applescript" "$1" text "$2" "$3" > "$W/osa.txt" 2>&1; local c=$?; osa_out $c
+  if [ $c -ne 0 ]; then local k; k=$(kc_of "$2"); if [ -n "$k" ]; then front "$1"; "$T/helper" key "$k" "$3"; echo "  (sent as a CGEvent: exit=$?)"; fi; fi; sleep 0.6; }
 focused() { lim 8 osascript -e "tell application \"System Events\" to tell (first process whose unix id is $1) to get role of (value of attribute \"AXFocusedUIElement\")" 2>/dev/null; }
 infield() { local r; r=$(focused "$1"); case "$r" in AXTextField|AXTextArea|AXComboBox|AXSearchField) return 0;; "") echo "focused element: not readable"; return 0;; esac; echo "focused element: $r; text not entered"; return 1; }
-typ() { echo "type: $2"; infield "$1" || return 1; lim 15 osascript "$T/key.applescript" "$1" text "$2" "" > "$W/osa.txt" 2>&1; osa_out $?; sleep 0.4; }
+typ() { echo "type: $2"; infield "$1" || return 1; lim 15 osascript "$T/key.applescript" "$1" text "$2" "" > "$W/osa.txt" 2>&1; local c=$?; osa_out $c
+  if [ $c -ne 0 ]; then front "$1"; "$T/helper" type "$2"; echo "  (typed as CGEvents: exit=$?)"; fi; sleep 0.4; }
 pastetext() { printf '%s' "$2" | pbcopy; echo "paste: $2"; keych "$1" v cmd; }
 pastefield() { echo "paste into the field: $2"; infield "$1" || return 1; printf '%s' "$2" | pbcopy; keych "$1" v cmd; }
 button() { echo "button: $2"; lim 12 osascript "$T/button.applescript" "$1" "$2" > "$W/osa.txt" 2>&1; osa_out $?; sleep 0.9; }
@@ -887,305 +928,176 @@ sampler() { local s; while [ -f "$W/sampling" ]; do s=$(cat "$W/step" 2>/dev/nul
   sleep 1; done; }
 
 # ---------------------------------------------------------------- checks
-caffeinate -dims -t 1500 >/dev/null 2>&1 & CAFF=$!
+caffeinate -dims -t 1200 >/dev/null 2>&1 & CAFF=$!
 defaults write com.apple.CrashReporter DialogType -string none 2>/dev/null
 
-step M00 "system, tools and test documents"
+copy_test() { # copy_test PID LABEL: Select All on Page and Copy through the menus, then Command-A, Command-C
+  local pid=$1
+  printf 'clipboard-before-copy' | pbcopy
+  echo "focused element: $(focused "$pid")"
+  menu "$pid" Edit "Select All on Page"; shot "$2-select-all" 0.2
+  menu "$pid" Edit "Copy"; shot "$2-copied" 0.2
+  pbpaste > "$W/clip.txt"; echo "clipboard after the menu items:"; head -c 600 "$W/clip.txt" | sed 's/^/  /'; echo
+  python3 "$T/clipcheck.py" "$W/clip.txt" "$D/expected-page1.txt"
+  printf 'clipboard-before-copy' | pbcopy
+  keych "$pid" a cmd; keych "$pid" c cmd
+  pbpaste > "$W/clip.txt"; echo "clipboard after Command-A, Command-C:"; head -c 600 "$W/clip.txt" | sed 's/^/  /'; echo
+  python3 "$T/clipcheck.py" "$W/clip.txt" "$D/expected-page1.txt"
+}
+close_window() { lim 10 osascript -e "tell application \"System Events\" to tell (first process whose unix id is $1) to click (first button of window \"$2\" whose subrole is \"AXCloseButton\")" > "$W/osa.txt" 2>&1; echo "close window $2: exit=$?"; sleep 0.8; }
+
+step F00 "system, tools, test documents, the app copied to /Applications"
 run sw_vers
-run uname -m
 runl 90 clang -O1 -Wall -Wno-deprecated-declarations -framework ApplicationServices -o "$T/helper" "$T/helper.c"
 run "$T/helper" display
-run spctl --status
-runl 10 osascript -l JavaScript -e 'ObjC.import("AppKit"); var s=$.NSScreen.mainScreen, f=s.frame, v=s.visibleFrame; "screen "+f.size.width+" x "+f.size.height+", visible "+v.size.width+" x "+v.size.height+", scale "+s.backingScaleFactor'
-run python3 --version
-run df -h "$HOME"
-echo "gpg: $(command -v gpg || echo not installed)"
-RUNMAX=80 runl 240 python3 "$T/gen.py" "$D"
-echo M00 > "$W/step"; touch "$W/sampling"; sampler > "$OUT/ps.txt" 2>/dev/null & SAMP=$!
-shot desktop
-
-step M01 "published files and checksums"
-run ls -l "$DL"
-for f in "$DL"/*; do run shasum -a 256 "$f"; done
-run cat "$DL/SHA256SUMS"
+RUNMAX=6 runl 240 python3 "$T/gen.py" "$D"
 echo "\$ (in the download folder) shasum -a 256 --ignore-missing -c SHA256SUMS"
 ( cd "$DL" && shasum -a 256 --ignore-missing -c SHA256SUMS > "$W/run.out" 2>&1; c=$?; sed 's/^/  /' "$W/run.out"; echo "exit=$c" )
-echo "\$ shasum -a 256 -c (the value in release.json)"
-( cd "$DL" && echo "$ZIPSHA  SafePDF-macos-arm64.zip" | shasum -a 256 -c - > "$W/run.out" 2>&1; c=$?; sed 's/^/  /' "$W/run.out"; echo "exit=$c" )
-if command -v gpg >/dev/null && [ -f "$DL/SHA256SUMS.asc" ]; then
-  mkdir -p "$W/gnupg"; chmod 700 "$W/gnupg"
-  echo "\$ gpg --verify SHA256SUMS.asc SHA256SUMS (empty keyring)"
-  GNUPGHOME="$W/gnupg" lim 30 gpg --batch --status-fd 1 --verify "$DL/SHA256SUMS.asc" "$DL/SHA256SUMS" 2>&1 | sed 's/^/  /'
-fi
-
-step M02 "signature, notarization and bundle contents"
-A="$W/zip/SafePdf.app"; WK="$A/Contents/Helpers/worker"
 runl 60 ditto -x -k "$ZIP" "$W/zip"
-run ls -la "$W/zip"
-run find "$W/zip" -print
-runl 90 codesign --verify --deep --strict --verbose=4 "$A"
-runl 30 codesign -dvvvv "$A"
-runl 30 codesign -dvvvv "$WK"
-runl 30 codesign -d --entitlements - --xml "$A"
-runl 30 codesign -d --entitlements - --xml "$WK"
-runl 30 codesign -d -r- "$A"
-runl 30 codesign -d -r- "$WK"
-runl 60 spctl -a -vvv -t exec "$A"
-runl 60 xcrun stapler validate "$A"
-if command -v syspolicy_check >/dev/null; then runl 60 syspolicy_check distribution "$A"; else echo "syspolicy_check: not on this system"; fi
-run lipo -archs "$A/Contents/MacOS/SafePdf"
-run lipo -archs "$WK"
-run vtool -show-build "$A/Contents/MacOS/SafePdf"
-run vtool -show-build "$WK"
-run otool -L "$A/Contents/MacOS/SafePdf"
-run otool -L "$WK"
-run plutil -p "$A/Contents/Info.plist"
-run xattr -lr "$A"
-echo "copy to /Applications:"
 run rm -rf "$APP"
-runl 60 ditto "$A" "$APP"
+runl 60 ditto "$W/zip/SafePdf.app" "$APP"
 runl 60 codesign --verify --strict "$APP"
-run xattr -lr "$APP"
-run mdls -name kMDItemVersion -name kMDItemCFBundleIdentifier -name kMDItemDisplayName "$APP"
+echo F00 > "$W/step"; touch "$W/sampling"; sampler > "$OUT/ps.txt" 2>/dev/null & SAMP=$!
+shot desktop
 
-step M03 "start without a file; open a document from the open dialog"
-if launch_open "" 20; then
-  sleep 1.5; shot start-without-file 0; AXMAX=50 ax "$P" brief
-  keych "$P" g cmd,shift; sleep 1.2; pastetext "$P" "$D/sample.pdf"; sleep 0.8; shot open-dialog-path 0
-  keycode "$P" 36; sleep 1.5; keycode "$P" 36; wait_ready "$P" 20; sleep 2.5
-  shot opened-from-dialog 0; ax "$P" page
+step F01 "select and copy text on a freshly opened document (two fresh starts)"
+for i in 1 2; do
+  echo "-- start $i"
+  if [ $i = 1 ]; then start_direct "$D/sample.pdf" 20; P=$LPID; else launch_open "$D/sample.pdf" 20; fi
+  if alive "$P"; then
+    sleep 2; front "$P"; shot "fresh-$i" 0; click_page "$P"; copy_test "$P" "fresh-$i"
+    echo "sandbox state:"; python3 "$T/sbcheck.py" "$P" $(workers) 2>&1 | sed 's/^/  /'
+    for p in "$P" $(workers); do echo "\$ lsof -nP -a -p $p -i"; lsof -nP -a -p "$p" -i > "$W/run.out" 2>&1; c=$?; sed 's/^/  /' "$W/run.out" | head; echo "exit=$c"; done
+  fi
   quit_app "$P"
-fi
+done
 
-step M04 "open a document named on the command line"
+step F02 "select and copy after using Find (two fresh starts)"
+for i in 1 2; do
+  echo "-- start $i"
+  if [ $i = 1 ]; then start_direct "$D/sample.pdf" 20; P=$LPID; else launch_open "$D/sample.pdf" 20; fi
+  if alive "$P"; then
+    sleep 2; menu "$P" Edit "Find"; typ "$P" zebrafish && keycode "$P" 36; sleep 1; ax "$P" page; shot "after-find-$i" 0
+    menu "$P" Go "First page"; click_page "$P"; shot "after-find-click-$i" 0.2
+    echo "-- after a click on the page"; copy_test "$P" "after-find-click-$i"
+    echo "-- after Find, then Escape"; menu "$P" Edit "Find"; keycode "$P" 53; sleep 0.5; copy_test "$P" "after-find-escape-$i"
+  fi
+  quit_app "$P"
+done
+
+step F03 "find text"
 start_direct "$D/sample.pdf" 20; P=$LPID
 if alive "$P"; then
-  sleep 2; front "$P"
-  shot sample-open 0
-  AXMAX=220 ax "$P" full 45
-  AXMAX=40 ax "$P" menus 30
-  echo "processes:"; procinfo "$P" $(workers)
-  echo "sandbox state of the processes:"; python3 "$T/sbcheck.py" "$P" $(workers) 2>&1 | sed 's/^/  /'
-  for p in "$P" $(workers); do echo "\$ lsof -nP -a -p $p -i"; lsof -nP -a -p "$p" -i > "$W/run.out" 2>&1; c=$?; sed 's/^/  /' "$W/run.out" | head; echo "exit=$c"; done
-  said 4
-fi
-
-step M05 "move through the pages"
-if alive "$P"; then
-  menu "$P" Go "Next page"; menu "$P" Go "Next page"; ax "$P" page; shot page-3 0
-  menu "$P" Go "Last page"; ax "$P" page; shot last-page 0
-  menu "$P" Go "First page"; click_page "$P"; keycode "$P" 121; sleep 0.8; ax "$P" page; shot after-page-down-key 0
-  menu "$P" Go "Go to page"; typ "$P" 7 && keycode "$P" 36; sleep 1; ax "$P" page; shot go-to-page-7 0
-  menu "$P" Go "Back"; ax "$P" page
-else echo "no running instance"; fi
-
-step M06 "zoom and rotate"
-if alive "$P"; then
-  menu "$P" View "Zoom in"; menu "$P" View "Zoom in"; ax "$P" page; shot zoom-in-twice 0
-  menu "$P" View "Zoom out"; ax "$P" page
-  menu "$P" View "Actual size"; ax "$P" page; shot actual-size 0
-  menu "$P" View "Fit page"; ax "$P" page; shot fit-page 0
-  menu "$P" View "Fit width"; ax "$P" page; shot fit-width 0
-  click_page "$P"; keych "$P" "=" cmd; sleep 0.6; ax "$P" page
-  menu "$P" View "Rotate right"; shot rotate-right 0
-  menu "$P" View "Rotate left"; menu "$P" View "Fit page"; ax "$P" page
-else echo "no running instance"; fi
-
-step M07 "find text"
-if alive "$P"; then
-  menu "$P" Edit "Find"; typ "$P" zebrafish && keycode "$P" 36; shot find-zebrafish 0.2; shot find-zebrafish-later 1.2; AXMAX=60 ax "$P" brief
-  menu "$P" Edit "Find"; typ "$P" lantern && keycode "$P" 36; shot find-lantern-1 0.2; keych "$P" g cmd; shot find-lantern-2 0.2; shot find-lantern-2-later 1.2; ax "$P" page
-  menu "$P" Edit "Find"; pastefield "$P" "$(printf 'K\303\266ln')" && keycode "$P" 36; shot find-koeln 0.2; shot find-koeln-later 1.2; ax "$P" page
-  menu "$P" Edit "Find"; typ "$P" qqqzzzx && keycode "$P" 36; shot find-word-not-in-file 0.2
+  sleep 2
+  menu "$P" Edit "Find"; typ "$P" zebrafish && keycode "$P" 36; shot find-zebrafish 0.2; AXMAX=80 ax "$P" brief; shot find-zebrafish-later 0.3
+  menu "$P" Edit "Find"; typ "$P" lantern && keycode "$P" 36; shot find-lantern-1 0.2; ax "$P" page
+  keych "$P" g cmd; shot find-lantern-2 0.2; ax "$P" page
+  menu "$P" Edit "Find"; pastefield "$P" "$(printf 'K\303\266ln')" && keycode "$P" 36; shot find-koeln 0.2; ax "$P" page
+  menu "$P" Edit "Find"; typ "$P" qqqzzzx && keycode "$P" 36; shot find-word-not-in-file 0.2; AXMAX=80 ax "$P" brief
   keycode "$P" 53
 else echo "no running instance"; fi
 
-step M08 "select and copy text"
+step F04 "page keys and Go to page"
 if alive "$P"; then
-  menu "$P" Go "First page"; click_page "$P"; printf 'clipboard-before-copy' | pbcopy
-  menu "$P" Edit "Select All on Page"; shot select-all 0.2
-  menu "$P" Edit "Copy"; shot copied 0.2
-  pbpaste > "$W/clip.txt"; echo "clipboard:"; head -c 1500 "$W/clip.txt" | sed 's/^/  /'; echo
-  echo "lines of page 1 in the clipboard:"; python3 "$T/clipcheck.py" "$W/clip.txt" "$D/expected-page1.txt"
+  menu "$P" Go "First page"; click_page "$P"; keycode "$P" 121; sleep 0.8; ax "$P" page; shot page-down-key 0
+  keycode "$P" 119; sleep 0.8; ax "$P" page; shot end-key 0
+  menu "$P" Go "Go to page"; typ "$P" 7 && keycode "$P" 36; sleep 1; ax "$P" page; shot go-to-page-7 0
+  menu "$P" Go "Back"; ax "$P" page
 else echo "no running instance"; fi
+quit_app "$P"
 
-step M09 "highlight, save as a new file"
+step F05 "highlight, Save As, Files Touched, quit with an unsaved highlight, the saved file opened again"
+SAVED=""
+start_direct "$D/sample.pdf" 20; P=$LPID
 if alive "$P"; then
-  menu "$P" Edit "Highlight selection"; shot highlight 0.3; ax "$P" page
-  menu "$P" File "Save As" 2; shot save-panel 0; AXMAX=60 ax "$P" brief
+  sleep 2; front "$P"; click_page "$P"
+  menu "$P" Edit "Select All on Page"; menu "$P" Edit "Highlight selection"; shot highlight 0.3
+  menu "$P" File "Save As" 2; AXMAX=40 ax "$P" sheet; shot save-panel 0
   keych "$P" g cmd,shift; sleep 1.2; pastetext "$P" "$D"; sleep 0.5; keycode "$P" 36; sleep 1.2; shot save-panel-folder 0
-  keycode "$P" 36; sleep 3; shot after-save 0; ax "$P" page
+  keycode "$P" 36; sleep 3; AXMAX=40 ax "$P" sheet; shot after-save 0; ax "$P" page
   run ls -l "$D"
   SAVED=$(ls -t "$D"/*.pdf 2>/dev/null | head -1)
   echo "newest document in the folder: $(basename "$SAVED")"
   if [ -n "$SAVED" ] && [ "$SAVED" != "$D/sample.pdf" ]; then python3 "$T/savecheck.py" "$D/sample.pdf" "$SAVED" 2>&1 | sed 's/^/  /'; else SAVED=""; fi
-else echo "no running instance"; fi
-
-step M10 "a second highlight, files touched, quit with the unsaved highlight; reopen the saved file"
-if alive "$P"; then
-  front "$P"; click_page "$P"; menu "$P" Edit "Select All on Page"; menu "$P" Edit "Highlight selection"; shot second-highlight 0.2
-  menu "$P" Window "Files Touched" 1.5; AXMAX=60 ax "$P" brief; shot files-touched 0
-  menu "$P" app "Quit SafePDF" 1.5; AXMAX=50 ax "$P" sheet; shot quit-question 0
+  menu "$P" Window "Files Touched" 1.5; AXMAX=40 ax "$P" brief; shot files-touched 0
+  close_window "$P" "Files Touched"; echo "windows:"; winlist "$P"
+  front "$P"; click_page "$P"; menu "$P" Edit "Select All on Page"; menu "$P" Edit "Highlight selection"; shot second-highlight 0.3
+  menu "$P" app "Quit SafePDF" 1.5; AXMAX=40 ax "$P" sheet; shot quit-question 0
   button "$P" "Don"
   for i in $(seq 1 24); do alive "$P" || break; sleep 0.25; done
   echo -n "after the answer: "; ended "$P"; echo "helper processes: $(workers)"
-  quit_app "$P"
-else echo "no running instance"; fi
+fi
+quit_app "$P"
 if [ -n "$SAVED" ] && [ -f "$SAVED" ]; then
+  echo "-- the saved file, opened again"
   if launch_open "$SAVED" 20; then sleep 2.5; shot saved-file-reopened 0; ax "$P" page; fi
   quit_app "$P"
+  python3 "$T/savecheck.py" "$D/sample.pdf" "$SAVED" 2>&1 | sed 's/^/  /'
 fi
 
-step M11 "About window, quit and reopen"
-if ! late 600; then
-  if launch_open "$D/sample.pdf" 20; then
-    sleep 1.5; menu "$P" app "About SafePDF" 1.5; AXMAX=40 ax "$P" brief; shot about 0
-    keych "$P" w cmd; sleep 0.8; echo "windows:"; winlist "$P"
-  fi
-  quit_app "$P"
-  echo "-- start again without a file"
-  if launch_open "" 20; then
-    sleep 1.5; shot reopen-without-file 0; AXMAX=30 ax "$P" brief
-    keycode "$P" 53; sleep 1; shot reopen-dialog-closed 0; echo "windows:"; winlist "$P"
-    menu "$P" File "Open" 1.5; keych "$P" g cmd,shift; sleep 1.2; pastetext "$P" "$D/sample.pdf"; keycode "$P" 36; sleep 1.5; keycode "$P" 36
-    wait_ready "$P" 20; sleep 2; shot reopen-open-from-menu 0; ax "$P" page
-    menu "$P" File "Close" 1.5
-    for i in $(seq 1 20); do alive "$P" || break; sleep 0.25; done
-    echo -n "after File > Close: "; ended "$P"; echo "helper processes: $(workers)"
-  fi
-  quit_app "$P"
-  run ls -la "$HOME/Library/Saved Application State/org.baif.safe-pdf.savedState"
-  run defaults read org.baif.safe-pdf
+step F06 "start without a file and open a document from the open dialog"
+if launch_open "" 20; then
+  sleep 1.5; shot start-without-file 0
+  keych "$P" g cmd,shift; sleep 1.2; pastetext "$P" "$D/sample.pdf"; sleep 0.8; shot open-dialog-path 0
+  keycode "$P" 36; sleep 1.5; keycode "$P" 36; wait_ready "$P" 20; sleep 2
+  AXMAX=30 ax "$P" sheet; shot opened-from-dialog 0; ax "$P" page
 fi
+quit_app "$P"
 
-step M12 "file names with spaces, accents, other scripts and symbols"
-if ! late 660; then
-  first=1; k=0
-  for F in "$D"/names/*.pdf "$D"/names/*/*.pdf; do
-    [ -f "$F" ] || continue
-    k=$((k+1)); echo "-- file: $(basename "$F")"
-    if [ $first = 1 ]; then launch_open "$F" 20; first=0
-    else echo "\$ open -a SafePdf.app \"$(basename "$F")\""; lim 20 open -a "$APP" "$F"; echo "exit=$?"; sleep 0.5; P=$(pgrep -o -x SafePdf); wait_ready "$P" 20; fi
-    sleep 1.5; echo "windows:"; winlist "$P"; ax "$P" page; shot "name-$k" 0
-  done
-  quit_app "$P"
-  F=$(ls "$D"/names/*.pdf | grep -v -- '/-dash' | head -1)
-  echo "-- command line: $(basename "$F")"
-  if start_direct "$F" 20; then sleep 1.5; echo "windows:"; winlist "$LPID"; ax "$LPID" page; shot name-command-line 0; fi
-  quit_app "$LPID"
-  echo "-- command line, a name that begins with a dash, run in its folder: SafePdf -dash-start.pdf"
-  stop_all; t0=$(now)
-  ( cd "$D/names" && exec "$BIN" -dash-start.pdf > "$W/o.txt" 2> "$W/e.txt" ) & LPID=$!
-  if wait_win "$LPID" 20 "$t0"; then wait_ready "$LPID" 20; sleep 1.5; echo "windows:"; winlist "$LPID"; AXMAX=40 ax "$LPID" brief; shot name-dash 0; fi
-  quit_app "$LPID"
+step F07 "a link to a web address: Copy Address"
+start_direct "$D/odd/links-actions.pdf" 20; P=$LPID
+if alive "$P"; then
+  sleep 2; printf 'clipboard-before-copy' | pbcopy; front "$P"; click_page "$P"; sleep 0.8
+  AXMAX=30 ax "$P" sheet; shot link-sheet 0
+  button "$P" "Copy"
+  echo "clipboard: $(pbpaste | head -c 300)"
+  echo "applications with windows:"; lim 10 osascript -e 'tell application "System Events" to get name of every process whose background only is false' 2>&1 | sed 's/^/  /'
+  echo "Safari: $(pgrep -x Safari || echo none)"
 fi
+quit_app "$P"
 
-step M13 "large documents"
-k=0
-for f in pages-5000.pdf big-under.pdf big-over.pdf; do
-  k=$((k+1)); id=$(printf 'M13.%02d' "$k"); b=${f%.pdf}
-  step "$id" "$f"
-  late 740 && continue
-  F="$D/large/$f"; [ -f "$F" ] || { echo "not made"; continue; }
-  run ls -ls "$F"
-  start_direct "$F" 90; P=$LPID
-  sleep 2.5
-  observe "$P" "$b-1"
-  said 3
-  dismiss "$P"
-  if [ "$f" = pages-5000.pdf ] && alive "$P"; then
-    menu "$P" Go "Last page"; sleep 1; ax "$P" page; shot "$b-last-page" 0
-    menu "$P" Edit "Find"; typ "$P" finalpage && keycode "$P" 36; shot "$b-find" 0.2; sleep 5; shot "$b-find-5s" 0; ax "$P" page
-    keycode "$P" 53
-  fi
-  if alive "$P" && [ "$READY" = 1 ]; then
-    ln -f "$F" "$D/again/$f"
-    open_in "$D/again/$f" 90; sleep 2.5
-    if alive "$OPID"; then front "$OPID"; echo "windows:"; winlist "$OPID"; AXMAX=30 ax "$OPID" sheet 15; shot "$b-2" 0; echo "processes:"; procinfo "$OPID" $(workers); dismiss "$OPID"; fi
-    rm -f "$D/again/$f"
-  fi
-  said 4
-  if [ -n "$OPID" ] && [ "$OPID" != "$P" ]; then quit_app "$OPID"; fi; quit_app "$P"; OPID=""
-done
-rm -f "$D/large/big-under.pdf" "$D/large/big-over.pdf" "$D/again/big-under.pdf" "$D/again/big-over.pdf"
-
-step M14 "documents with unusual or damaged structure"
-FILES="links-actions.pdf doc-title.pdf flate-400m.pdf image-400mpx.pdf form-fanout.pdf nest-100k.pdf xref-prev-cycle.pdf
-kids-cycle.pdf length-self.pdf enc-empty-pw.pdf enc-user-pw.pdf enc-unknown.pdf cut-half.pdf no-xref.pdf empty.pdf plain-text.pdf
-image-64mpx.pdf ops-2m.pdf annots-20k.pdf form-self.pdf outline-cycle.pdf boxes-huge.pdf boxes-odd.pdf count-huge.pdf font-random.pdf"
-k=0
-for f in $FILES; do
-  k=$((k+1)); id=$(printf 'M14.%02d' "$k"); b=${f%.pdf}
-  step "$id" "$f"
-  late 880 && continue
-  F="$D/odd/$f"; [ -f "$F" ] || { echo "not made"; continue; }
-  echo "size: $(wc -c < "$F" | tr -d ' ') bytes"
-  start_direct "$F" 20; P=$LPID
-  if [ "$READY" = 1 ]; then sleep 2.5; elif alive "$P"; then echo "(10 s more)"; sleep 10; wait_ready "$P" 5; fi
-  observe "$P" "$b-1"
-  dismiss "$P"
-  if [ "$f" = links-actions.pdf ] && alive "$P"; then links_test "$P"; fi
-  if alive "$P" && [ "$READY" = 1 ]; then
-    ln -f "$F" "$D/again/$f"
-    open_in "$D/again/$f" 20; sleep 2.5
-    if alive "$OPID"; then front "$OPID"; echo "windows:"; winlist "$OPID"; AXMAX=30 ax "$OPID" sheet 15; shot "$b-2" 0; dismiss "$OPID"; fi
-  fi
-  said 4
-  if [ -n "$OPID" ] && [ "$OPID" != "$P" ]; then quit_app "$OPID"; fi; quit_app "$P"; OPID=""
-done
-
-step M15 "first start of a downloaded copy (with the quarantine mark), then open a document in it"
+step F08 "first start of a downloaded copy (with the quarantine mark), then open a document in it"
 stop_all
 Q="$HOME/Downloads/spcheck-first"; rm -rf "$Q"; mkdir -p "$Q"; cp "$ZIP" "$Q/"; QZ="$Q/SafePDF-macos-arm64.zip"
 run xattr -w com.apple.quarantine "0081;$(printf '%x' "$(date +%s)");Safari;" "$QZ"
-run xattr -l "$QZ"
 echo "\$ open SafePDF-macos-arm64.zip (Archive Utility)"; lim 20 open "$QZ"; echo "exit=$?"
 for i in $(seq 1 80); do [ -x "$Q/SafePdf.app/Contents/MacOS/SafePdf" ] && break; sleep 0.25; done; sleep 1.5
-run ls -la "$Q"
 run xattr -l "$Q/SafePdf.app"
-runl 60 spctl -a -vvv -t exec "$Q/SafePdf.app"
 pkill -x "Archive Utility" 2>/dev/null
 t0=$(now); echo "\$ open SafePdf.app (the unpacked copy), in the background"
-( lim 60 open "$Q/SafePdf.app" > "$W/open-out" 2>&1; echo "$?" > "$W/open-exit" ) & OPENJOB=$!
-G=""; P=""
-for i in $(seq 1 60); do
-  G=$(pgrep -x CoreServicesUIAgent | head -1); if [ -n "$G" ] && [ -n "$(anywin "$G")" ]; then break; fi; G=""
-  P=$(pgrep -o -x SafePdf); [ -n "$P" ] && break; sleep 0.25
-done
-if [ -n "$G" ]; then echo "after $(since "$t0") s: a window of CoreServicesUIAgent (pid $G)"; else echo "after $(since "$t0") s: no CoreServicesUIAgent window; SafePdf pid ${P:-none}"; fi
+( lim 90 open "$Q/SafePdf.app" > "$W/open-out" 2>&1; echo "$?" > "$W/open-exit" ) & OPENJOB=$!
+G=""; for i in $(seq 1 60); do G=$(pgrep -x CoreServicesUIAgent | head -1); if [ -n "$G" ] && [ -n "$(anywin "$G")" ]; then break; fi; G=""; sleep 0.25; done
 if [ -n "$G" ]; then
-  winlist "$G"; shot first-start-question 0.3; AXMAX=30 ax "$G" brief
+  echo "after $(since "$t0") s: a window of CoreServicesUIAgent (pid $G)"; winlist "$G"; shot first-start-question 0.3; AXMAX=20 ax "$G" brief
   button CoreServicesUIAgent "Open"
-fi
-P=""; for i in $(seq 1 80); do P=$(pgrep -o -x SafePdf); [ -n "$P" ] && break; sleep 0.25; done
-echo "SafePdf pid: ${P:-none}"
-wait "$OPENJOB" 2>/dev/null; echo "open: exit=$(cat "$W/open-exit" 2>/dev/null) after $(since "$t0") s $(head -c 300 "$W/open-out" 2>/dev/null)"
-if [ -n "$P" ] && wait_win "$P" 30 "$t0"; then
-  wait_ready "$P" 20; sleep 1.5; shot first-start-window 0
-  procinfo "$P"
+else echo "after $(since "$t0") s: no CoreServicesUIAgent window"; fi
+P=""; for i in $(seq 1 120); do P=$(pgrep -o -x SafePdf); [ -n "$P" ] && [ -n "$(geom "$P")" ] && break; sleep 0.25; done
+echo "SafePdf pid: ${P:-none}, window after $(since "$t0") s: $(geom "$P")"
+if [ -n "$P" ] && alive "$P"; then
+  wait_ready "$P" 20; sleep 1.5; shot first-start-window 0; procinfo "$P"
   keych "$P" g cmd,shift; sleep 1.2; pastetext "$P" "$D/sample.pdf"; keycode "$P" 36; sleep 1.5; keycode "$P" 36
   wait_ready "$P" 20; sleep 2.5; shot first-start-document 0; ax "$P" page
   echo "processes:"; procinfo "$P" $(workers)
-  quit_app "$P"
+  echo "sandbox state:"; python3 "$T/sbcheck.py" "$P" $(workers) 2>&1 | sed 's/^/  /'
 fi
+quit_app "$P"
+wait "$OPENJOB" 2>/dev/null; echo "open: exit=$(cat "$W/open-exit" 2>/dev/null) after $(since "$t0") s"
 run xattr -l "$Q/SafePdf.app"
 echo "-- second start of the same copy"
 t0=$(now); ( lim 30 open "$Q/SafePdf.app" > "$W/open-out" 2>&1; echo "$?" > "$W/open-exit" ) & OPENJOB=$!
-P=""; for i in $(seq 1 60); do P=$(pgrep -o -x SafePdf); [ -n "$P" ] && break; G=$(pgrep -x CoreServicesUIAgent | head -1); [ -n "$G" ] && [ -n "$(anywin "$G")" ] && break; sleep 0.25; done
-if [ -n "$P" ] && wait_win "$P" 20 "$t0"; then sleep 2; shot second-start 0; quit_app "$P"; else shot second-start 0; fi
+P=""; G=""
+for i in $(seq 1 80); do
+  P=$(pgrep -o -x SafePdf); [ -n "$P" ] && [ -n "$(geom "$P")" ] && break
+  G=$(pgrep -x CoreServicesUIAgent | head -1); if [ -n "$G" ] && [ -n "$(anywin "$G")" ]; then break; fi; G=""; sleep 0.25
+done
+if [ -n "$G" ]; then echo "a CoreServicesUIAgent window is open"; shot second-start-question 0; AXMAX=20 ax "$G" brief; button CoreServicesUIAgent "Cancel"; fi
+if [ -n "$P" ] && [ -n "$(geom "$P")" ]; then echo "window after $(since "$t0") s"; sleep 2; shot second-start 0; fi
+quit_app "$P"
 wait "$OPENJOB" 2>/dev/null; echo "open: exit=$(cat "$W/open-exit" 2>/dev/null) after $(since "$t0") s"
-G=$(pgrep -x CoreServicesUIAgent | head -1)
-if [ -n "$G" ] && [ -n "$(anywin "$G")" ]; then echo "a CoreServicesUIAgent window is open"; shot system-window-left 0; AXMAX=30 ax "$G" brief; button CoreServicesUIAgent "Cancel"; fi
 
-step M16 "remove the app and list what stays behind"
+step F09 "remove the app; diagnostic reports, process samples and the system log"
 stop_all
 run rm -rf "$APP" "$Q"
-run ls -d /Applications/SafePdf.app
-echo "\$ find ~/Library -maxdepth 3 -iname '*safe-pdf*' -o -iname '*safepdf*'"
-lim 60 find "$HOME/Library" -maxdepth 3 \( -iname '*safe-pdf*' -o -iname '*safepdf*' \) 2>/dev/null | sed 's/^/  /'
-run defaults read org.baif.safe-pdf
-
-step M17 "diagnostic reports, process samples and the system log"
 rm -f "$W/sampling"; sleep 1.5; kill "$SAMP" 2>/dev/null
 python3 "$T/psum.py" "$OUT/ps.txt" 2>&1 | sed 's/^/  /'
 mkdir -p "$OUT/reports"
@@ -1193,9 +1105,6 @@ echo "\$ ls ~/Library/Logs/DiagnosticReports /Library/Logs/DiagnosticReports | g
 ls -la "$HOME/Library/Logs/DiagnosticReports" /Library/Logs/DiagnosticReports 2>/dev/null | grep -i -E 'safepdf|worker' | sed 's/^/  /'
 cp "$HOME/Library/Logs/DiagnosticReports/"*SafePdf* "$HOME/Library/Logs/DiagnosticReports/"*worker* "$OUT/reports/" 2>/dev/null
 mins=$(( SECONDS / 60 + 3 ))
-echo "\$ log show --last ${mins}m --predicate 'process == \"SafePdf\" OR process == \"worker\"'"
-lim 60 log show --last "${mins}m" --style compact --predicate 'process == "SafePdf" OR process == "worker"' > "$W/log.txt" 2>&1; echo "exit=$?"
-echo "lines: $(wc -l < "$W/log.txt")"; tail -n 5000 "$W/log.txt" > "$OUT/log-app.txt"
 echo "\$ log show --last ${mins}m --predicate 'sender == \"Sandbox\" AND eventMessage CONTAINS \"worker\"'"
 lim 60 log show --last "${mins}m" --style compact --predicate 'sender == "Sandbox" AND eventMessage CONTAINS "worker"' > "$W/log2.txt" 2>&1; echo "exit=$?"
 echo "lines: $(wc -l < "$W/log2.txt")"; tail -n 1000 "$W/log2.txt" > "$OUT/log-sandbox.txt"
