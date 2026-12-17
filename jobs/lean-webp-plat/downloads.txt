@@ -1,0 +1,4 @@
+75b815dd43a4a83e48fe715036c19c9c79fd15c0f87b07903d819a26bfa2f57f https://verilib.org/v2/repo/5494/releases/5c8f4c157aa0a7d4a1a01ad116dc50aed87011a3/files/macos-arm64/lean-webp-macos-arm64.dmg
+f1d523e9920e811c0ed5bc95a6a145c5501ab72e7b4668d689299e13d6b37bfe https://verilib.org/v2/repo/5494/releases/5c8f4c157aa0a7d4a1a01ad116dc50aed87011a3/files/macos-arm64/lean-webp-macos-arm64.zip
+d8024ae05d25a226c58a9c08c2e8dffe7bbb46b9788ba3d0478badcb8019d3c0 https://verilib.org/v2/repo/5494/releases/5c8f4c157aa0a7d4a1a01ad116dc50aed87011a3/files/macos-arm64/SHA256SUMS
+28877b91929d54719411199299ca2b804bd16f3a96508e7e1e4d0536a9201155 https://verilib.org/v2/repo/5494/releases/5c8f4c157aa0a7d4a1a01ad116dc50aed87011a3/files/macos-arm64/SHA256SUMS.asc
