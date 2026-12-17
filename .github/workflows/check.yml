@@ -1,0 +1,29 @@
+name: check
+on:
+  workflow_dispatch:
+    inputs:
+      job: {description: 'folder under jobs/', required: true}
+      os: {description: 'runner', required: true, default: 'macos-15'}
+permissions: {contents: read}
+run-name: ${{ inputs.job }} on ${{ inputs.os }}
+jobs:
+  run:
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 60
+    env: {JOB: '${{ inputs.job }}'}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - name: download and check
+        run: |
+          mkdir -p "$RUNNER_TEMP/dl" "$RUNNER_TEMP/out"; cd "$RUNNER_TEMP/dl"
+          while read -r sha url; do [ -z "$url" ] && continue; curl -fsSL --retry 3 -O "$url"; echo "$sha  $(basename "$url")" | shasum -a 256 -c -; done < "$GITHUB_WORKSPACE/jobs/$JOB/downloads.txt"
+          ls -l
+      - name: run
+        run: |
+          export DL="$RUNNER_TEMP/dl" OUT="$RUNNER_TEMP/out" JOBDIR="$GITHUB_WORKSPACE/jobs/$JOB"
+          { sw_vers; uname -m; } > "$OUT/system.txt"
+          cd "$RUNNER_TEMP"; set +e; bash "$JOBDIR/run.sh" > "$OUT/stdout.txt" 2>&1; echo $? > "$OUT/exit.txt"; tail -c 3000 "$OUT/stdout.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: out, path: '${{ runner.temp }}/out', retention-days: 14}
