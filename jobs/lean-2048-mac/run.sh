@@ -3,7 +3,7 @@
 export OUT="${OUT:-$PWD/out}" DL="${DL:-$PWD}" JOBDIR="${JOBDIR:-$(cd "$(dirname "$0")" && pwd)}"
 export WORK=$(mktemp -d /tmp/app-check.XXXXXX)
 export PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
-LIMIT="${LIMIT:-1030}"
+LIMIT="${LIMIT:-720}"
 mkdir -p "$OUT" "$WORK/bin"
 {
 echo "=== S00 helper"

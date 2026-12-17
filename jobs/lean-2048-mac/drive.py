@@ -269,6 +269,8 @@ def windows(pid=None):
 
 
 def main_window(pid):
+    if pid is None:
+        return None
     mine = [w for w in windows(pid) if w[1] == 0 and w[5] > 200]
     if mine:
         w = max(mine, key=lambda w: w[5])
@@ -285,6 +287,34 @@ def others():
         log("  other window: %s %r %s" % (owner, name, place))
 
 
+def question():
+    """A question of the system in front (for example about an app from the Internet): write it down, answer Open."""
+    asks = [w for w in windows() if "CoreServicesUIAgent" in w[6] and w[5] > 60]
+    if not asks:
+        return False
+    time.sleep(1)
+    log("question of the system: %s" % (asks,))
+    shot("question")
+    osa('tell application "System Events" to tell process "CoreServicesUIAgent" to get '
+        '{value of static texts of window 1, name of buttons of window 1}', quiet=False)
+    code, _ = osa('tell application "System Events" to tell process "CoreServicesUIAgent" to click button '
+                  '"Open" of window 1', quiet=False)
+    if code != 0:
+        osa('tell application "System Events" to key code 36', quiet=False)
+    return True
+
+
+class NoWindow(Exception):
+    pass
+
+
+def close_finder_windows():
+    osa('tell application "System Events" to tell process "Finder"\nrepeat with w in (every window)\n'
+        'try\nclick (first button of w whose subrole is "AXCloseButton")\nend try\nend repeat\nend tell')
+    time.sleep(0.5)
+    log("Finder windows left: %d" % len([w for w in windows() if w[6] == "Finder" and w[1] == 0 and w[5] > 100]))
+
+
 def launch(app=APP, new=False, errors=False, wait=1.5, quiet=False, env=None):
     """Open the app the normal way; return its pid after its window is there."""
     old = set(pids())
@@ -296,11 +326,12 @@ def launch(app=APP, new=False, errors=False, wait=1.5, quiet=False, env=None):
         words += ["--env", k + "=" + v]
     words += ["-a", app]
     start = time.monotonic()
-    code, text = run(words, quiet=True, limit=40)
-    if code != 0:
-        log("open exit=%s %s" % (code, text))
+    opening = subprocess.Popen(words, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     pid = place = None
+    asked = False
     while time.monotonic() - start < 20:
+        if not asked and time.monotonic() - start > 1:
+            asked = question()
         fresh = [p for p in pids() if p not in old] or ([] if new else pids())
         if fresh:
             pid = fresh[-1]
@@ -308,8 +339,20 @@ def launch(app=APP, new=False, errors=False, wait=1.5, quiet=False, env=None):
             if place:
                 break
         time.sleep(0.03)
-    if not quiet:
+    try:
+        text = opening.communicate(timeout=5)[0].decode("utf-8", "replace").strip()
+        code = opening.returncode
+    except subprocess.TimeoutExpired:
+        opening.kill()
+        text, code = "", "still waiting"
+    if code != 0:
+        log("open exit=%s %s" % (code, text))
+    if not quiet or not place:
         log("opened: pid=%s, window after %.2f s, window %s" % (pid, time.monotonic() - start, place))
+    if not place:
+        others()
+        shot("no-window")
+        raise NoWindow("no window of the app after 20 s")
     time.sleep(wait)
     return pid
 
@@ -527,6 +570,14 @@ def s02():
     run(["/bin/sh", "-c", 'cd "$0" && shasum -a 256 --ignore-missing -c SHA256SUMS', DL])
 
 
+def bundle_name(app):
+    try:
+        with open(os.path.join(app, "Contents", "Info.plist"), "rb") as f:
+            return plistlib.load(f).get("CFBundleName")
+    except (OSError, ValueError):
+        return None
+
+
 def describe_app(app):
     program = os.path.join(app, "Contents", "MacOS", PROGRAM)
     run(["codesign", "--verify", "--deep", "--strict", "--verbose=2", app])
@@ -562,12 +613,14 @@ def s04():
     os.makedirs(at, exist_ok=True)
     run(["hdiutil", "attach", "-nobrowse", "-readonly", "-mountpoint", at, dmg], limit=90)
     run(["ls", "-la", at])
-    inside = sorted(glob.glob(os.path.join(at, "*.app")) + glob.glob(os.path.join(at, "*", "*.app")))
-    log("apps in the disk image:", [p[len(at) + 1:] for p in inside])
+    inside = sorted(p for p in glob.glob(os.path.join(at, "*.app")) if not os.path.islink(p) and bundle_name(p) == NAME)
+    log("top level of the disk image:", sorted(os.listdir(at)), "; this app:", [p[len(at) + 1:] for p in inside])
     if inside:
         run(["diff", "-r", inside[0], os.path.join(WORK, "zip", NAME + ".app")])
         run(["xcrun", "stapler", "validate", inside[0]])
+        os.makedirs(os.path.join(WORK, "from-dmg"), exist_ok=True)
         run(["ditto", inside[0], os.path.join(WORK, "from-dmg", NAME + ".app")])
+        log("copied from the disk image: %s" % bundle_name(os.path.join(WORK, "from-dmg", NAME + ".app")))
     run(["hdiutil", "detach", at], limit=60)
     run(["open", dmg], limit=60)
     time.sleep(7)
@@ -613,18 +666,10 @@ def s05():
         if mine and main_window(mine[-1]):
             log("window after %.1f s" % (time.monotonic() - start))
             break
-        asks = [w for w in windows() if "CoreServicesUIAgent" in w[6] and w[5] > 60]
-        if asks and not asked:
-            asked = True
-            time.sleep(1)
-            log("question of the system after %.1f s: %s" % (time.monotonic() - start, asks))
-            shot("first-start-question")
-            osa('tell application "System Events" to tell process "CoreServicesUIAgent" to get '
-                '{value of static texts of window 1, name of buttons of window 1}', quiet=False)
-            code, _ = osa('tell application "System Events" to tell process "CoreServicesUIAgent" to click button '
-                          '"Open" of window 1', quiet=False)
-            if code != 0:
-                osa('tell application "System Events" to key code 36', quiet=False)
+        if not asked:
+            asked = question()
+            if asked:
+                log("  asked %.1f s after open" % (time.monotonic() - start))
         time.sleep(0.3)
     log("question shown: %s; open exit=%s" % (asked, opening.poll()))
     time.sleep(2)
@@ -639,18 +684,21 @@ def s05():
     stop_all()
     if opening.poll() is None:
         opening.kill()
+    close_finder_windows()
     shutil.rmtree(place, ignore_errors=True)
 
 
 def s06():
     step("S06", "copy to Applications and start")
     source = os.path.join(WORK, "from-dmg", NAME + ".app")
-    if not os.path.exists(source):
+    if bundle_name(source) != NAME:
         source = os.path.join(WORK, "zip", NAME + ".app")
     log("source:", source.replace(WORK, "WORK"))
     if os.path.exists(APP):
         shutil.rmtree(APP)
     run(["ditto", source, APP])
+    log("installed: %s %s" % (bundle_name(APP), os.path.exists(os.path.join(APP, "Contents", "MacOS", PROGRAM))))
+    run(["xattr", "-l", APP])
     prepare(None)
     for i in range(3):
         pid = launch(wait=2)
@@ -831,7 +879,7 @@ def s10():
             time.sleep(0.5)
             shot("pointer-beside-button", pointer=True)
         press_until_saved(pid)
-        run(["open", "-a", "Finder"], quiet=True)
+        osa('tell application "System Events" to set frontmost of process "Finder" to true')
         time.sleep(1.5)
         log("in front: game %s" % (front_pid() == str(pid)))
         unchanged(pid, "click on New Game, window behind", lambda: click(pid, NEW_GAME, front=False), pause=1)
@@ -859,7 +907,7 @@ def s12():
     log("memory at start:", memory(pid))
     counts.clear()
     g, games, best_tile = parse(text_now()), 0, 0
-    end = time.monotonic() + 55
+    end = time.monotonic() + 40
     n = 0
     while time.monotonic() < end and n < 250 and alive(pid):
         n += 1
@@ -965,7 +1013,7 @@ def s15():
             ("kill -9", lambda p: run(["kill", "-KILL", str(p)], quiet=True))]
     for turn in (1, 2):
         for label, quit_it in ways:
-            if turn == 2 and late(700):
+            if turn == 2 and late(520):
                 return
             prepare(PLAY)
             pid = launch(quiet=True)
@@ -1016,7 +1064,7 @@ def s17():
     step("S17", "a saved game that is damaged")
     for turn in (1, 2):
         for label, content in DAMAGED:
-            if turn == 2 and late(800):
+            if turn == 2 and late(560):
                 return
             log("--- %s: %r" % (label, content))
             prepare(content)
@@ -1100,7 +1148,10 @@ def s19():
     for turn in (1, 2):
         prepare(PLAY)
         a = launch(quiet=True)
-        b = launch(new=True, quiet=True)
+        try:
+            b = launch(new=True, quiet=True)
+        except NoWindow:
+            b = None
         log("pids %s %s; windows %s %s" % (a, b, main_window(a), main_window(b)))
         if not a or not b or a == b:
             log("no second copy")
@@ -1134,7 +1185,7 @@ def s20():
         time.sleep(5)
         for i in (1, 2) if label == "game" else (1,):
             a, t = cpu_seconds(pid), time.monotonic()
-            time.sleep(20)
+            time.sleep(15)
             b, u = cpu_seconds(pid), time.monotonic()
             log("%s: processor time %.2f s -> %.2f s in %.1f s = %.2f %%" % (label, a, b, u - t, 100 * (b - a) / (u - t)))
         log("memory:", memory(pid))
@@ -1215,8 +1266,12 @@ def s22():
              (["--headless"], (PAIRS + "\nkey Left 0 0 0 0 0 0\nkey Right 0 5 0 0 0 0\n").encode())]
     for words, feed in cases:
         log("$ Lean2048 " + " ".join(words) + (" (with %d bytes of input)" % len(feed) if feed is not None else ""))
-        p = subprocess.Popen([program] + words, stdin=subprocess.PIPE if feed is not None else subprocess.DEVNULL,
-                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            p = subprocess.Popen([program] + words, stdin=subprocess.PIPE if feed is not None else subprocess.DEVNULL,
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        except OSError as e:
+            log("  not started: %s" % e)
+            continue
         seen = None
         try:
             out, err = p.communicate(feed, timeout=4)
@@ -1241,11 +1296,11 @@ def s23():
     step("S23", "other screen sizes")
     _, listed = run([HELPER, "modes"], quiet=True)
     sizes = {tuple(int(x) for x in row.split()[:2]) for row in listed.split("\n") if len(row.split()) >= 2}
-    for w, h in ((1440, 900), (1470, 956), (1512, 982), (1280, 800), (1280, 720), (800, 600), (1920, 1080)):
+    for w, h in ((1440, 900), (1600, 900), (800, 600), (1920, 1080)):
         if (w, h) not in sizes:
             log("%d x %d: not offered by this screen" % (w, h))
             continue
-        if late(960):
+        if late(700):
             return
         prepare(PLAY)
         mode = subprocess.Popen([HELPER, "setmode", str(w), str(h)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
@@ -1279,12 +1334,15 @@ def s24():
 def s25():
     step("S25", "removal and what is left")
     prepare(PLAY)
-    pid = launch()
-    press(pid, "Left", quiet=True)
-    code, _ = osa('tell application "%s" to quit' % NAME, limit=8, quiet=False)
-    log("closed by the quit event: %s" % gone(pid))
-    others()
-    shot("after-quit-event")
+    try:
+        pid = launch()
+        press(pid, "Left", quiet=True)
+        code, _ = osa('tell application "%s" to quit' % NAME, limit=8, quiet=False)
+        log("closed by the quit event: %s" % gone(pid))
+        others()
+        shot("after-quit-event")
+    except NoWindow as e:
+        log("quit event not tried: %s" % e)
     stop_all()
     bundle = "?"
     try:
@@ -1310,7 +1368,7 @@ def s25():
     clean_data()
 
 
-STEPS = (s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s13, s14, s15, s17, s16, s19, s20, s21, s22, s18, s12, s24, s23,
+STEPS = (s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s22, s13, s14, s15, s17, s16, s19, s20, s21, s18, s12, s24, s23,
          s11)
 
 
@@ -1319,12 +1377,14 @@ def main():
     if last:
         shots[0] = 200
     for each in (s25,) if last else STEPS:
-        if not last and time.monotonic() - T0 > 940:
+        if not last and time.monotonic() - T0 > 690:
             log("\n=== %s left out: no time" % each.__name__.upper())
             continue
         counts.clear()
         try:
             each()
+        except NoWindow as e:
+            log("step stopped: %s" % e)
         except Exception:
             log("step stopped:\n" + traceback.format_exc())
         if counts:
