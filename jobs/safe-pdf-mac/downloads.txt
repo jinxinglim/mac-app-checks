@@ -1,0 +1,3 @@
+f1de9f09a8a34ff2e110ff13c18e7ea3b82c1c272ac1f3e2510cebeeb1077003 https://verilib.org/v2/repo/5498/releases/0f030f5b8e750a8ce9f00ec076281c8439355cca/files/macos-arm64/SafePDF-macos-arm64.zip
+bbca649012ed410cfd45ce7d3d67ec7942d4c6fccdbcebf4e835bbcc5ba71ca3 https://verilib.org/v2/repo/5498/releases/0f030f5b8e750a8ce9f00ec076281c8439355cca/files/macos-arm64/SHA256SUMS
+9ea10476a3d6952f6f1b5d9c2b3ccb522a8c4a7cfce2f4ed3c225589a7582049 https://verilib.org/v2/repo/5498/releases/0f030f5b8e750a8ce9f00ec076281c8439355cca/files/macos-arm64/SHA256SUMS.asc
