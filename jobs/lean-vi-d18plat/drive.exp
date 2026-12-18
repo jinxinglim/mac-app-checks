@@ -1,0 +1,106 @@
+#!/usr/bin/expect -f
+# Usage: expect drive.exp SCENARIO PROGRAM WORKDIR LOGFILE
+# Types keys into PROGRAM in a 24x80 pseudo-terminal and prints how the program ended.
+set scen [lindex $argv 0]
+set prog [lindex $argv 1]
+set wd   [lindex $argv 2]
+set logf [lindex $argv 3]
+cd $wd
+set env(TERM) xterm
+log_user 0
+log_file -noappend -a $logf
+set timeout 10
+set vi   [file join [file dirname $prog] vi]
+set view [file join [file dirname $prog] view]
+set ::gone 0
+
+proc drain {secs} {
+    if {$::gone} { return }
+    if {[catch {expect -timeout $secs -re {.+} {exp_continue} timeout {} eof { set ::gone 1 }} err]} { set ::gone 1 }
+}
+proc typ {s} {
+    if {$::gone} { puts "program had ended before sending [string map {"\r" "\\r" "\033" "<Esc>"} $s]"; return }
+    foreach ch [split $s ""] {
+        if {[catch {send -- $ch} err]} { puts "send failed: $err"; set ::gone 1; return }
+        after 10
+    }
+    puts "sent [string map {"\r" "\\r" "\033" "<Esc>"} $s]"
+    drain 1
+}
+proc writefile {name text} { set f [open $name w]; puts -nonewline $f $text; close $f }
+proc start {argv0 file} {
+    global spawn_id spawn_out
+    spawn -noecho $argv0 $file
+    catch {stty rows 24 columns 80 < $spawn_out(slave,name)}
+    drain 2
+}
+proc finish {name} {
+    if {!$::gone} {
+        if {[catch {expect -timeout 20 eof {} timeout { puts "RESULT $name: still running after 20 s"; catch {exec kill -9 [exp_pid]} }} err]} {}
+    }
+    catch {close}
+    if {[catch {wait} r]} { set r "wait failed: $r" }
+    puts "RESULT $name: wait=$r"
+}
+
+switch -- $scen {
+    report-steps {
+        writefile b.txt "one\ntwo\nthree\n"
+        start $prog b.txt
+        typ "1d\r"; typ "\$a\r"; typ "unsaved line\r"; typ ".\r"; typ "0,\$m0\r"
+        typ "1,\$p\r"; typ "w b.out\r"; typ "q!\r"
+        finish $scen
+    }
+    report-steps-m-dollar {
+        writefile b3.txt "one\ntwo\nthree\n"
+        start $prog b3.txt
+        typ "1d\r"; typ "\$a\r"; typ "unsaved line\r"; typ ".\r"; typ "0,\$m\$\r"
+        typ "w\r"; typ "q\r"
+        finish $scen
+    }
+    empty-buffer {
+        writefile e2.txt "a\nb\n"
+        start $prog e2.txt
+        typ "1,\$d\r"; typ "m0\r"; typ "q!\r"
+        finish $scen
+    }
+    vi-control {
+        writefile c.txt "one\ntwo\nthree\n"
+        start $vi c.txt
+        typ ":0,\$m\$\r"; drain 1; typ ":q!\r"
+        finish $scen
+    }
+    hangup-control {
+        writefile h.txt "one\ntwo\nthree\n"
+        start $prog h.txt
+        typ "1d\r"; typ "\$a\r"; typ "unsaved line\r"; typ ".\r"
+        puts "sending SIGHUP"
+        catch {exec kill -HUP [exp_pid]}
+        drain 3
+        finish $scen
+    }
+    vi-new {
+        file delete -force n.txt
+        start $vi n.txt
+        typ "i"; typ "hello from vi\033"; typ ":wq\r"
+        finish $scen
+    }
+    vi-reopen {
+        start $vi n.txt
+        typ "A"; typ " and again\033"; typ "o"; typ "second line\033"; typ ":s/hello/HELLO/\r"; typ ":wq\r"
+        finish $scen
+    }
+    view-ro {
+        writefile v.txt "read only view\n"
+        start $view v.txt
+        typ "x"; typ ":w\r"; drain 1; typ ":q!\r"
+        finish $scen
+    }
+    preserve {
+        writefile p.txt "first\n"
+        start $prog p.txt
+        typ "\$a\r"; typ "kept by preserve\r"; typ ".\r"; typ "preserve\r"; drain 2; typ "q!\r"
+        finish $scen
+    }
+    default { puts "unknown scenario $scen" }
+}
