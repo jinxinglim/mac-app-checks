@@ -1,0 +1,3 @@
+{"type": "init", "now": 1700000000000, "tz": 0, "states": [], "scripts": [["greet", {"alias": "Greet", "fields": {"who": {}}, "sequence": [{"action": "notify.x", "data": {"m": "{{ 'Grüße aus Köln' | upper }}", "n": "{{ 10 / 2 }}", "who": "{{ who }}"}}]}]]}
+{"type": "call", "call_id": 0, "service": "greet", "data": {"who": "Zoë"}, "return_response": false, "now": 1700000001000, "tz": 0}
+{"type": "service_result", "call_id": 0, "ok": true, "now": 1700000001100, "tz": 0}

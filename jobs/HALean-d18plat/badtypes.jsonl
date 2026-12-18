@@ -1,0 +1,6 @@
+{"type": "init", "now": 1700000000000, "tz": 0, "location": {"latitude": 32.87336, "longitude": -117.22743, "elevation": 0}, "states": [], "automations": []}
+{"type":"nope","now":1700000001000,"tz":0}
+[]
+{"type":"state_changed","now":1700000002000,"tz":0}
+"just a string"
+{"type":"tick","now":1700000003000,"tz":0}
