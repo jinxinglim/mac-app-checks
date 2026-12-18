@@ -1,0 +1,4 @@
+814994042cdcfe8dc926599751ee157522cedc49def57891a170a8e1812285a5 https://verilib.org/v2/repo/5535/releases/91a87ee33b8ca09cc6ea8890bfc86c2b0b7ac2f6/files/macos-arm64/LeanTLS-macos-arm64.dmg
+b7c3f9b4444a5a091ae8b9ca490124be2c4ed158c1d230a263edc413ec55dffd https://verilib.org/v2/repo/5535/releases/91a87ee33b8ca09cc6ea8890bfc86c2b0b7ac2f6/files/macos-arm64/LeanTLS-macos-arm64.zip
+98ea18e1364952fa5d3b707c77c08e00fa295071b28aef2c2812d844d64857c9 https://verilib.org/v2/repo/5535/releases/91a87ee33b8ca09cc6ea8890bfc86c2b0b7ac2f6/files/macos-arm64/SHA256SUMS
+0fa78e91d09e69286441a31fe1563ec4ad3308392185050d8c15d6468979a282 https://verilib.org/v2/repo/5535/releases/91a87ee33b8ca09cc6ea8890bfc86c2b0b7ac2f6/files/macos-arm64/SHA256SUMS.asc
