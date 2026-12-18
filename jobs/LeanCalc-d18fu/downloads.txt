@@ -1,0 +1,4 @@
+a237d97cbc3d6f38566514fdc368b6f3d2956b5da3342106e9831d0358aa5fa5 https://verilib.org/v2/repo/5485/releases/98fa71946efbbace7fb930a8e28943269915760e/files/macos-arm64/LeanCalc-macos-arm64.dmg
+b6b9880fe3db7a91d4a4b1839f8be16af52d952aebe12d7319f525ef2e11cabe https://verilib.org/v2/repo/5485/releases/98fa71946efbbace7fb930a8e28943269915760e/files/macos-arm64/LeanCalc-macos-arm64.zip
+d2576091ccc32126d20de90a91be2179de973486d754674c3097c22262a67ed6 https://verilib.org/v2/repo/5485/releases/98fa71946efbbace7fb930a8e28943269915760e/files/macos-arm64/SHA256SUMS
+2167bb51850f6b1e80d797cfc7e186e8ac3e951c63027c5cdfda3c3cc00b0ef7 https://verilib.org/v2/repo/5485/releases/98fa71946efbbace7fb930a8e28943269915760e/files/macos-arm64/SHA256SUMS.asc
