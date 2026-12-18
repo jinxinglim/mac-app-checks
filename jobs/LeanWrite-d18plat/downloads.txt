@@ -1,0 +1,4 @@
+d6595229bd71ecbdb0d122f44c0bfe79d220b429d7ae6b81bd16d244e344acab https://verilib.org/v2/repo/5518/releases/797476b27940f6a076c04ebcec29aff955dca78f/files/macos-arm64/LeanWrite-macos-arm64.dmg
+70878822068634b160a9b6282be50e592b3d5ee1fc8556ec39504619e1efe5bb https://verilib.org/v2/repo/5518/releases/797476b27940f6a076c04ebcec29aff955dca78f/files/macos-arm64/LeanWrite-macos-arm64.zip
+a931bf6ee9e01d34e3c08be2fbd58a57f55a872990720ad187795611088879ec https://verilib.org/v2/repo/5518/releases/797476b27940f6a076c04ebcec29aff955dca78f/files/macos-arm64/SHA256SUMS
+d47624368e46e0d683f9facdb1a47428186e6ef581561198ddefc94575e08cea https://verilib.org/v2/repo/5518/releases/797476b27940f6a076c04ebcec29aff955dca78f/files/macos-arm64/SHA256SUMS.asc
