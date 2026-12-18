@@ -1,0 +1,1 @@
+{"format": "LeanCalc-3", "active": 0, "sheets": [{"name": "Sheet1", "rows": 100, "entries": [[0, "=UPPER(\"éàü ß straße\")"], [26, "=LOWER(\"ÉÀÜ ABC\")"], [52, "=UPPER(\"Ünïcödé\")"], [78, "=UPPER(\"abc\")"], [104, "=LEN(\"Ünïcödé\")"]], "styles": [], "columns": []}]}
