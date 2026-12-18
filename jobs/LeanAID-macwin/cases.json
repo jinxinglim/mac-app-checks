@@ -1,0 +1,3258 @@
+{
+ "note": "Cases for aid-lean (LeanAID a54fa69). args follow the program name; cwd and stdin are relative to the work folder; tz: a zone name for TZ, or \"unset\". cmp: the output does not depend on the clock or on paths.",
+ "setup": [
+  {
+   "op": "repeat",
+   "src": "in/targeted.jsonl",
+   "times": 100,
+   "dst": "in/batch-big.jsonl"
+  },
+  {
+   "op": "mkdir",
+   "dst": "withautotune/autotune"
+  },
+  {
+   "op": "copydir",
+   "src": "in/db/t-flat",
+   "dst": "p/with spaces"
+  },
+  {
+   "op": "copydir",
+   "src": "in/db/t-flat",
+   "dst": "p/Donn\u00e9es \u00e9t\u00e9"
+  },
+  {
+   "op": "copydir",
+   "src": "in/db/t-flat",
+   "dst": "p/\u0414\u0430\u043d\u043d\u044b\u0435 \u6570\u636e"
+  },
+  {
+   "op": "copyfile",
+   "src": "in/db/t-flat/glucose.json",
+   "dst": "p/Donn\u00e9es \u00e9t\u00e9/glyc\u00e9mie.json"
+  },
+  {
+   "op": "copyfile",
+   "src": "in/db/t-flat/glucose.json",
+   "dst": "p/\u0414\u0430\u043d\u043d\u044b\u0435 \u6570\u636e/\u0433\u043b\u044e\u043a\u043e\u0437\u0430 \ud83d\ude00.json"
+  }
+ ],
+ "cases": [
+  {
+   "id": "U01",
+   "what": "no arguments",
+   "args": [],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "U02",
+   "what": "--help",
+   "args": [
+    "--help"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "U03",
+   "what": "-h",
+   "args": [
+    "-h"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "U04",
+   "what": "--version",
+   "args": [
+    "--version"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "U05",
+   "what": "unknown subcommand",
+   "args": [
+    "decide"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "U06",
+   "what": "selftest with an extra argument",
+   "args": [
+    "selftest",
+    "x"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "U07",
+   "what": "serve with an extra argument",
+   "args": [
+    "serve",
+    "x"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "U08",
+   "what": "batch with --fixed before the file",
+   "args": [
+    "batch",
+    "--fixed",
+    "targeted.jsonl"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "U09",
+   "what": "determine-basal with three files",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "U10",
+   "what": "determine-basal with seven files",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/iob.json",
+    "db/t-flat/iob.json",
+    "db/t-flat/iob.json",
+    "db/t-flat/iob.json",
+    "db/t-flat/iob.json",
+    "db/t-flat/iob.json"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "U11",
+   "what": "determine-basal with an unknown option",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "1795003200000",
+    "--foo"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "U12",
+   "what": "determine-basal --missing-auto-sens-ok",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "1795003200000",
+    "--missing-auto-sens-ok"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "U13",
+   "what": "determine-basal --missing-meal-ok",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "1795003200000",
+    "--missing-meal-ok"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "U14",
+   "what": "determine-basal --currentTime without a value",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "U15",
+   "what": "determine-basal --help",
+   "args": [
+    "determine-basal",
+    "--help"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "U16",
+   "what": "batch without a file",
+   "args": [
+    "batch"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "S01",
+   "what": "selftest",
+   "args": [
+    "selftest"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 300,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "D01",
+   "what": "determine-basal, case t-smb-cob",
+   "args": [
+    "determine-basal",
+    "db/t-smb-cob/iob.json",
+    "db/t-smb-cob/currenttemp.json",
+    "db/t-smb-cob/glucose.json",
+    "db/t-smb-cob/profile.json",
+    "--auto-sens",
+    "db/t-smb-cob/autosens.json",
+    "--meal",
+    "db/t-smb-cob/meal.json",
+    "--currentTime",
+    "1795003200000",
+    "--microbolus"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "D02",
+   "what": "determine-basal, case t-flat",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "D03",
+   "what": "determine-basal, case t-iob-single",
+   "args": [
+    "determine-basal",
+    "db/t-iob-single/iob.json",
+    "db/t-iob-single/currenttemp.json",
+    "db/t-iob-single/glucose.json",
+    "db/t-iob-single/profile.json",
+    "--auto-sens",
+    "db/t-iob-single/autosens.json",
+    "--meal",
+    "db/t-iob-single/meal.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "D04",
+   "what": "determine-basal, case t-no-autosens",
+   "args": [
+    "determine-basal",
+    "db/t-no-autosens/iob.json",
+    "db/t-no-autosens/currenttemp.json",
+    "db/t-no-autosens/glucose.json",
+    "db/t-no-autosens/profile.json",
+    "--meal",
+    "db/t-no-autosens/meal.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "D05",
+   "what": "determine-basal, case t-older-38",
+   "args": [
+    "determine-basal",
+    "db/t-older-38/iob.json",
+    "db/t-older-38/currenttemp.json",
+    "db/t-older-38/glucose.json",
+    "db/t-older-38/profile.json",
+    "--auto-sens",
+    "db/t-older-38/autosens.json",
+    "--meal",
+    "db/t-older-38/meal.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "D06",
+   "what": "determine-basal, case t-meal-clock",
+   "args": [
+    "determine-basal",
+    "db/t-meal-clock/iob.json",
+    "db/t-meal-clock/currenttemp.json",
+    "db/t-meal-clock/glucose.json",
+    "db/t-meal-clock/profile.json",
+    "--auto-sens",
+    "db/t-meal-clock/autosens.json",
+    "--meal",
+    "db/t-meal-clock/meal.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "D07",
+   "what": "determine-basal, case f-04",
+   "args": [
+    "determine-basal",
+    "db/f-04/iob.json",
+    "db/f-04/currenttemp.json",
+    "db/f-04/glucose.json",
+    "db/f-04/profile.json",
+    "--auto-sens",
+    "db/f-04/autosens.json",
+    "--meal",
+    "db/f-04/meal.json",
+    "--currentTime",
+    "1794970800000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "D08",
+   "what": "determine-basal, case f-11",
+   "args": [
+    "determine-basal",
+    "db/f-11/iob.json",
+    "db/f-11/currenttemp.json",
+    "db/f-11/glucose.json",
+    "db/f-11/profile.json",
+    "--auto-sens",
+    "db/f-11/autosens.json",
+    "--meal",
+    "db/f-11/meal.json",
+    "--currentTime",
+    "1794970800000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "D09",
+   "what": "determine-basal, case f-12",
+   "args": [
+    "determine-basal",
+    "db/f-12/iob.json",
+    "db/f-12/currenttemp.json",
+    "db/f-12/glucose.json",
+    "db/f-12/profile.json",
+    "--auto-sens",
+    "db/f-12/autosens.json",
+    "--meal",
+    "db/f-12/meal.json",
+    "--currentTime",
+    "1794970800000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "D10",
+   "what": "determine-basal, case f-23",
+   "args": [
+    "determine-basal",
+    "db/f-23/iob.json",
+    "db/f-23/currenttemp.json",
+    "db/f-23/glucose.json",
+    "db/f-23/profile.json",
+    "--meal",
+    "db/f-23/meal.json",
+    "--currentTime",
+    "1794970800000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "D11",
+   "what": "determine-basal, case f-12-control",
+   "args": [
+    "determine-basal",
+    "db/f-12-control/iob.json",
+    "db/f-12-control/currenttemp.json",
+    "db/f-12-control/glucose.json",
+    "db/f-12-control/profile.json",
+    "--auto-sens",
+    "db/f-12-control/autosens.json",
+    "--meal",
+    "db/f-12-control/meal.json",
+    "--currentTime",
+    "1794970800000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "D12",
+   "what": "determine-basal, case r-22322",
+   "args": [
+    "determine-basal",
+    "db/r-22322/iob.json",
+    "db/r-22322/currenttemp.json",
+    "db/r-22322/glucose.json",
+    "db/r-22322/profile.json",
+    "--auto-sens",
+    "db/r-22322/autosens.json",
+    "--meal",
+    "db/r-22322/meal.json",
+    "--currentTime",
+    "1794995301000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "D13",
+   "what": "determine-basal, case r-28557",
+   "args": [
+    "determine-basal",
+    "db/r-28557/iob.json",
+    "db/r-28557/currenttemp.json",
+    "db/r-28557/glucose.json",
+    "db/r-28557/profile.json",
+    "--auto-sens",
+    "db/r-28557/autosens.json",
+    "--meal",
+    "db/r-28557/meal.json",
+    "--currentTime",
+    "1794979103000",
+    "--microbolus"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "D14",
+   "what": "determine-basal, case r-65907",
+   "args": [
+    "determine-basal",
+    "db/r-65907/iob.json",
+    "db/r-65907/currenttemp.json",
+    "db/r-65907/glucose.json",
+    "db/r-65907/profile.json",
+    "--auto-sens",
+    "db/r-65907/autosens.json",
+    "--meal",
+    "db/r-65907/meal.json",
+    "--currentTime",
+    "1795039873000",
+    "--microbolus"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "D15",
+   "what": "determine-basal, case r-66816",
+   "args": [
+    "determine-basal",
+    "db/r-66816/iob.json",
+    "db/r-66816/currenttemp.json",
+    "db/r-66816/glucose.json",
+    "db/r-66816/profile.json",
+    "--auto-sens",
+    "db/r-66816/autosens.json",
+    "--meal",
+    "db/r-66816/meal.json",
+    "--currentTime",
+    "1795013281000",
+    "--microbolus"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "O01",
+   "what": "files 5 and 6 given by position",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "db/t-flat/autosens.json",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "O02",
+   "what": "short options -a -m -c",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "-a",
+    "db/t-flat/autosens.json",
+    "-m",
+    "db/t-flat/meal.json",
+    "-c",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "O03",
+   "what": "--reservoir with a file",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "1795003200000",
+    "--reservoir",
+    "bad/reservoir.txt"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "O04",
+   "what": "-r with a file",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "1795003200000",
+    "-r",
+    "bad/reservoir.txt"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "O05",
+   "what": "--reservoir with a missing file",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "1795003200000",
+    "--reservoir",
+    "missing.txt"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "O06",
+   "what": "options before the files",
+   "args": [
+    "determine-basal",
+    "--currentTime",
+    "1795003200000",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "O07",
+   "what": "--microbolus with no autotune folder",
+   "args": [
+    "determine-basal",
+    "db/t-smb-cob/iob.json",
+    "db/t-smb-cob/currenttemp.json",
+    "db/t-smb-cob/glucose.json",
+    "db/t-smb-cob/profile.json",
+    "--auto-sens",
+    "db/t-smb-cob/autosens.json",
+    "--meal",
+    "db/t-smb-cob/meal.json",
+    "--currentTime",
+    "1795003200000",
+    "--microbolus"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "O08",
+   "what": "without --microbolus",
+   "args": [
+    "determine-basal",
+    "db/t-smb-cob/iob.json",
+    "db/t-smb-cob/currenttemp.json",
+    "db/t-smb-cob/glucose.json",
+    "db/t-smb-cob/profile.json",
+    "--auto-sens",
+    "db/t-smb-cob/autosens.json",
+    "--meal",
+    "db/t-smb-cob/meal.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "O09",
+   "what": "--microbolus run from a folder that has autotune/",
+   "args": [
+    "determine-basal",
+    "../in/db/t-smb-cob/iob.json",
+    "../in/db/t-smb-cob/currenttemp.json",
+    "../in/db/t-smb-cob/glucose.json",
+    "../in/db/t-smb-cob/profile.json",
+    "--auto-sens",
+    "../in/db/t-smb-cob/autosens.json",
+    "--meal",
+    "../in/db/t-smb-cob/meal.json",
+    "--currentTime",
+    "1795003200000",
+    "--microbolus"
+   ],
+   "cwd": "withautotune",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "F01",
+   "what": "--fixed, case f-04",
+   "args": [
+    "determine-basal",
+    "db/f-04/iob.json",
+    "db/f-04/currenttemp.json",
+    "db/f-04/glucose.json",
+    "db/f-04/profile.json",
+    "--auto-sens",
+    "db/f-04/autosens.json",
+    "--meal",
+    "db/f-04/meal.json",
+    "--currentTime",
+    "1794970800000",
+    "--fixed"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "F02",
+   "what": "--fixed, case f-11",
+   "args": [
+    "determine-basal",
+    "db/f-11/iob.json",
+    "db/f-11/currenttemp.json",
+    "db/f-11/glucose.json",
+    "db/f-11/profile.json",
+    "--auto-sens",
+    "db/f-11/autosens.json",
+    "--meal",
+    "db/f-11/meal.json",
+    "--currentTime",
+    "1794970800000",
+    "--fixed"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "F03",
+   "what": "--fixed, case f-12",
+   "args": [
+    "determine-basal",
+    "db/f-12/iob.json",
+    "db/f-12/currenttemp.json",
+    "db/f-12/glucose.json",
+    "db/f-12/profile.json",
+    "--auto-sens",
+    "db/f-12/autosens.json",
+    "--meal",
+    "db/f-12/meal.json",
+    "--currentTime",
+    "1794970800000",
+    "--fixed"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "F04",
+   "what": "--fixed, case f-23",
+   "args": [
+    "determine-basal",
+    "db/f-23/iob.json",
+    "db/f-23/currenttemp.json",
+    "db/f-23/glucose.json",
+    "db/f-23/profile.json",
+    "--meal",
+    "db/f-23/meal.json",
+    "--currentTime",
+    "1794970800000",
+    "--fixed"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "F05",
+   "what": "--fixed, case f-12-control",
+   "args": [
+    "determine-basal",
+    "db/f-12-control/iob.json",
+    "db/f-12-control/currenttemp.json",
+    "db/f-12-control/glucose.json",
+    "db/f-12-control/profile.json",
+    "--auto-sens",
+    "db/f-12-control/autosens.json",
+    "--meal",
+    "db/f-12-control/meal.json",
+    "--currentTime",
+    "1794970800000",
+    "--fixed"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "F06",
+   "what": "--fixed, case t-flat",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "1795003200000",
+    "--fixed"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "Z01",
+   "what": "--safe, case f-04",
+   "args": [
+    "determine-basal",
+    "db/f-04/iob.json",
+    "db/f-04/currenttemp.json",
+    "db/f-04/glucose.json",
+    "db/f-04/profile.json",
+    "--auto-sens",
+    "db/f-04/autosens.json",
+    "--meal",
+    "db/f-04/meal.json",
+    "--currentTime",
+    "1794970800000",
+    "--safe"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "Z02",
+   "what": "--safe, case f-11",
+   "args": [
+    "determine-basal",
+    "db/f-11/iob.json",
+    "db/f-11/currenttemp.json",
+    "db/f-11/glucose.json",
+    "db/f-11/profile.json",
+    "--auto-sens",
+    "db/f-11/autosens.json",
+    "--meal",
+    "db/f-11/meal.json",
+    "--currentTime",
+    "1794970800000",
+    "--safe"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "Z03",
+   "what": "--safe, case f-12",
+   "args": [
+    "determine-basal",
+    "db/f-12/iob.json",
+    "db/f-12/currenttemp.json",
+    "db/f-12/glucose.json",
+    "db/f-12/profile.json",
+    "--auto-sens",
+    "db/f-12/autosens.json",
+    "--meal",
+    "db/f-12/meal.json",
+    "--currentTime",
+    "1794970800000",
+    "--safe"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "Z04",
+   "what": "--safe, case f-23",
+   "args": [
+    "determine-basal",
+    "db/f-23/iob.json",
+    "db/f-23/currenttemp.json",
+    "db/f-23/glucose.json",
+    "db/f-23/profile.json",
+    "--meal",
+    "db/f-23/meal.json",
+    "--currentTime",
+    "1794970800000",
+    "--safe"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "Z05",
+   "what": "--safe, case f-12-control",
+   "args": [
+    "determine-basal",
+    "db/f-12-control/iob.json",
+    "db/f-12-control/currenttemp.json",
+    "db/f-12-control/glucose.json",
+    "db/f-12-control/profile.json",
+    "--auto-sens",
+    "db/f-12-control/autosens.json",
+    "--meal",
+    "db/f-12-control/meal.json",
+    "--currentTime",
+    "1794970800000",
+    "--safe"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "Z06",
+   "what": "--safe, case t-flat",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "1795003200000",
+    "--safe"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "Z07",
+   "what": "--safe, case t-meal-clock",
+   "args": [
+    "determine-basal",
+    "db/t-meal-clock/iob.json",
+    "db/t-meal-clock/currenttemp.json",
+    "db/t-meal-clock/glucose.json",
+    "db/t-meal-clock/profile.json",
+    "--auto-sens",
+    "db/t-meal-clock/autosens.json",
+    "--meal",
+    "db/t-meal-clock/meal.json",
+    "--currentTime",
+    "1795003200000",
+    "--safe"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "Z08",
+   "what": "--safe --fixed, case f-12",
+   "args": [
+    "determine-basal",
+    "db/f-12/iob.json",
+    "db/f-12/currenttemp.json",
+    "db/f-12/glucose.json",
+    "db/f-12/profile.json",
+    "--auto-sens",
+    "db/f-12/autosens.json",
+    "--meal",
+    "db/f-12/meal.json",
+    "--currentTime",
+    "1794970800000",
+    "--safe",
+    "--fixed"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "Z09",
+   "what": "--safe with a missing meal file",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000",
+    "--safe",
+    "--meal",
+    "missing.json"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "Z10",
+   "what": "--safe with a malformed autosens file",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000",
+    "--safe",
+    "--auto-sens",
+    "bad/broken.json"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "Z11",
+   "what": "--safe with a profile whose sens is a string",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "bad/profile-sens-string.json",
+    "--currentTime",
+    "1795003200000",
+    "--safe"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "T01",
+   "what": "--currentTime as an ISO date with Z",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "2026-11-18T12:00:00Z"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "T02",
+   "what": "--currentTime with +00:00",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "2026-11-18T12:00:00.000+00:00"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "T03",
+   "what": "--currentTime local time, TZ=Europe/Paris",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "2026-11-18T13:00:00"
+   ],
+   "cwd": "in",
+   "tz": "Europe/Paris",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "T04",
+   "what": "--currentTime local time, TZ=America/New_York",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "2026-11-18T07:00:00"
+   ],
+   "cwd": "in",
+   "tz": "America/New_York",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "T05",
+   "what": "--currentTime local time, TZ=UTC",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "2026-11-18T12:00:00"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "T06",
+   "what": "--currentTime local time, TZ not set",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "2026-11-18T12:00:00"
+   ],
+   "cwd": "in",
+   "tz": "unset",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "T07",
+   "what": "--currentTime in ms, TZ not set",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "unset",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "T08",
+   "what": "--currentTime empty (system clock)",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    ""
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "T09",
+   "what": "--currentTime 0 (system clock)",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "0"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "T10",
+   "what": "--currentTime garbage",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "garbage"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "T11",
+   "what": "--currentTime beyond the date range",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "8640000000000001"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "T12",
+   "what": "--currentTime hour 31",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "2018-06-01T31:25:00Z"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "T13",
+   "what": "--currentTime 24:00:00",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "2026-11-18T24:00:00Z"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "T14",
+   "what": "--currentTime with a leading zero",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "01795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "T15",
+   "what": "--currentTime with a fraction",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "1795003200000.5"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "T16",
+   "what": "no --currentTime (system clock)",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "T17",
+   "what": "--currentTime with +01:00, TZ not set",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--auto-sens",
+    "db/t-flat/autosens.json",
+    "--meal",
+    "db/t-flat/meal.json",
+    "--currentTime",
+    "2026-11-18T13:00:00+01:00"
+   ],
+   "cwd": "in",
+   "tz": "unset",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "B01",
+   "what": "batch on targeted.jsonl",
+   "args": [
+    "batch",
+    "targeted.jsonl"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "B02",
+   "what": "batch on split.jsonl",
+   "args": [
+    "batch",
+    "split.jsonl"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "B03",
+   "what": "batch --fixed on findings.jsonl",
+   "args": [
+    "batch",
+    "findings.jsonl",
+    "--fixed"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "B04",
+   "what": "batch --fixed-triggers on findings.jsonl",
+   "args": [
+    "batch",
+    "findings.jsonl",
+    "--fixed-triggers"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "B05",
+   "what": "batch on findings.jsonl",
+   "args": [
+    "batch",
+    "findings.jsonl"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "B06",
+   "what": "batch on regress.jsonl",
+   "args": [
+    "batch",
+    "regress.jsonl"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "B07",
+   "what": "batch, a blank line between two cases",
+   "args": [
+    "batch",
+    "batch-blank.jsonl"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "B08",
+   "what": "batch, a malformed line between two cases",
+   "args": [
+    "batch",
+    "batch-garbage.jsonl"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "B09",
+   "what": "batch, no line end at the end",
+   "args": [
+    "batch",
+    "batch-noeol.jsonl"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "B10",
+   "what": "batch, CRLF line ends",
+   "args": [
+    "batch",
+    "batch-crlf.jsonl"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "B11",
+   "what": "batch, empty file",
+   "args": [
+    "batch",
+    "batch-empty.jsonl"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "B12",
+   "what": "batch, missing file",
+   "args": [
+    "batch",
+    "missing.jsonl"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "B13",
+   "what": "batch, a folder",
+   "args": [
+    "batch",
+    "db"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "B14",
+   "what": "batch, 2000 lines",
+   "args": [
+    "batch",
+    "batch-big.jsonl"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 600,
+   "cmp": true,
+   "save": false
+  },
+  {
+   "id": "I01",
+   "what": "iob-batch on iob-targeted.jsonl",
+   "args": [
+    "iob-batch",
+    "iob-targeted.jsonl"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "I02",
+   "what": "iob-batch --fixed on iob-targeted.jsonl",
+   "args": [
+    "iob-batch",
+    "iob-targeted.jsonl",
+    "--fixed"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "I03",
+   "what": "iob-batch, CRLF line ends",
+   "args": [
+    "iob-batch",
+    "iob-crlf.jsonl"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "I04",
+   "what": "iob-batch, missing file",
+   "args": [
+    "iob-batch",
+    "missing.jsonl"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "I05",
+   "what": "iob-batch, malformed lines",
+   "args": [
+    "iob-batch",
+    "batch-garbage.jsonl"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "V01",
+   "what": "serve, two steps",
+   "args": [
+    "serve"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": "in/serve.jsonl",
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "V02",
+   "what": "serve --fixed, two steps",
+   "args": [
+    "serve",
+    "--fixed"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": "in/serve.jsonl",
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "V03",
+   "what": "serve, no line end at the end",
+   "args": [
+    "serve"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": "in/serve-noeol.jsonl",
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "V04",
+   "what": "serve, blank and malformed lines",
+   "args": [
+    "serve"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": "in/serve-mixed.jsonl",
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "V05",
+   "what": "serve, CRLF line ends",
+   "args": [
+    "serve"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": "in/serve-crlf.jsonl",
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "V06",
+   "what": "serve, empty input",
+   "args": [
+    "serve"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X00",
+   "what": "the same case without --auto-sens and --meal",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X01",
+   "what": "glucose file empty",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "bad/empty.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X02",
+   "what": "glucose file only spaces",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "bad/space.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X03",
+   "what": "glucose file with malformed JSON",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "bad/broken.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X04",
+   "what": "glucose file cut in half",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "bad/truncated.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X05",
+   "what": "glucose file null",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "bad/null.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X06",
+   "what": "glucose file []",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "bad/arr.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X07",
+   "what": "glucose file {}",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "bad/obj.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X08",
+   "what": "glucose file plain text",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "bad/text.txt",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X09",
+   "what": "glucose file missing",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "missing.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "X10",
+   "what": "glucose path is a folder",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "X11",
+   "what": "glucose file with a UTF-8 byte order mark",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "bad/glucose-bom.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X12",
+   "what": "glucose file in UTF-16",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "bad/glucose-utf16.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X13",
+   "what": "glucose file with non-ASCII text (UTF-8)",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "bad/glucose-nonascii.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X14",
+   "what": "glucose file with non-ASCII text (Latin-1)",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "bad/glucose-latin1.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X15",
+   "what": "glucose nested 1000 deep",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "bad/deep-1000.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X16",
+   "what": "glucose nested 100000 deep",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "bad/deep-100000.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 120,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X17",
+   "what": "glucose with 50000 readings",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "bad/glucose-50000.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 300,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X18",
+   "what": "profile file empty",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "bad/empty.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X19",
+   "what": "profile with a byte order mark",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "bad/profile-bom.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X20",
+   "what": "profile pretty-printed (LF)",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "bad/profile-pretty.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X21",
+   "what": "profile pretty-printed (CRLF)",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "bad/profile-crlf.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X22",
+   "what": "profile sens 1e400",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "bad/profile-sens-1e400.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X23",
+   "what": "profile sens 1e100000 (time limit 20 s)",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "bad/profile-sens-1e100000.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 20,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X24",
+   "what": "profile sens 4e-20000000000",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "bad/profile-sens-tiny.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X25",
+   "what": "profile sens with 100001 digits (time limit 20 s)",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "bad/profile-sens-digits.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 20,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X26",
+   "what": "profile sens as a string",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "bad/profile-sens-string.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X27",
+   "what": "profile file null",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "bad/null.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X28",
+   "what": "profile file a number",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "bad/number.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X29",
+   "what": "iob file empty",
+   "args": [
+    "determine-basal",
+    "bad/empty.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X30",
+   "what": "currenttemp file empty",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "bad/empty.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X31",
+   "what": "--meal file empty",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000",
+    "--meal",
+    "bad/empty.json"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X32",
+   "what": "--auto-sens file missing",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000",
+    "--auto-sens",
+    "missing.json"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X33",
+   "what": "--meal file missing",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000",
+    "--meal",
+    "missing.json"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X34",
+   "what": "iob file missing",
+   "args": [
+    "determine-basal",
+    "missing.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "db/t-flat/profile.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": false,
+   "save": true
+  },
+  {
+   "id": "X35",
+   "what": "profile sens 1e8000",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "bad/profile-sens-1e8000.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 120,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "X36",
+   "what": "profile sens with 8001 digits",
+   "args": [
+    "determine-basal",
+    "db/t-flat/iob.json",
+    "db/t-flat/currenttemp.json",
+    "db/t-flat/glucose.json",
+    "bad/profile-sens-digits8001.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "in",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 120,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "P01",
+   "what": "files in a folder with spaces, given as arguments",
+   "args": [
+    "determine-basal",
+    "p/with spaces/iob.json",
+    "p/with spaces/currenttemp.json",
+    "p/with spaces/glucose.json",
+    "p/with spaces/profile.json",
+    "--auto-sens",
+    "p/with spaces/autosens.json",
+    "--meal",
+    "p/with spaces/meal.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": ".",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "P02",
+   "what": "files in a folder with accented letters, given as arguments",
+   "args": [
+    "determine-basal",
+    "p/Donn\u00e9es \u00e9t\u00e9/iob.json",
+    "p/Donn\u00e9es \u00e9t\u00e9/currenttemp.json",
+    "p/Donn\u00e9es \u00e9t\u00e9/glucose.json",
+    "p/Donn\u00e9es \u00e9t\u00e9/profile.json",
+    "--auto-sens",
+    "p/Donn\u00e9es \u00e9t\u00e9/autosens.json",
+    "--meal",
+    "p/Donn\u00e9es \u00e9t\u00e9/meal.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": ".",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "P03",
+   "what": "files in a folder with Cyrillic and Chinese letters, given as arguments",
+   "args": [
+    "determine-basal",
+    "p/\u0414\u0430\u043d\u043d\u044b\u0435 \u6570\u636e/iob.json",
+    "p/\u0414\u0430\u043d\u043d\u044b\u0435 \u6570\u636e/currenttemp.json",
+    "p/\u0414\u0430\u043d\u043d\u044b\u0435 \u6570\u636e/glucose.json",
+    "p/\u0414\u0430\u043d\u043d\u044b\u0435 \u6570\u636e/profile.json",
+    "--auto-sens",
+    "p/\u0414\u0430\u043d\u043d\u044b\u0435 \u6570\u636e/autosens.json",
+    "--meal",
+    "p/\u0414\u0430\u043d\u043d\u044b\u0435 \u6570\u636e/meal.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": ".",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "P04",
+   "what": "run inside the folder with accented letters, plain file names",
+   "args": [
+    "determine-basal",
+    "iob.json",
+    "currenttemp.json",
+    "glucose.json",
+    "profile.json",
+    "--auto-sens",
+    "autosens.json",
+    "--meal",
+    "meal.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "p/Donn\u00e9es \u00e9t\u00e9",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "P05",
+   "what": "run inside the folder with Cyrillic and Chinese letters, plain file names",
+   "args": [
+    "determine-basal",
+    "iob.json",
+    "currenttemp.json",
+    "glucose.json",
+    "profile.json",
+    "--auto-sens",
+    "autosens.json",
+    "--meal",
+    "meal.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": "p/\u0414\u0430\u043d\u043d\u044b\u0435 \u6570\u636e",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "P06",
+   "what": "a file name with an accented letter",
+   "args": [
+    "determine-basal",
+    "p/Donn\u00e9es \u00e9t\u00e9/iob.json",
+    "p/Donn\u00e9es \u00e9t\u00e9/currenttemp.json",
+    "p/Donn\u00e9es \u00e9t\u00e9/glyc\u00e9mie.json",
+    "p/Donn\u00e9es \u00e9t\u00e9/profile.json",
+    "--auto-sens",
+    "p/Donn\u00e9es \u00e9t\u00e9/autosens.json",
+    "--meal",
+    "p/Donn\u00e9es \u00e9t\u00e9/meal.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": ".",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  },
+  {
+   "id": "P07",
+   "what": "a file name with Cyrillic letters and an emoji",
+   "args": [
+    "determine-basal",
+    "p/\u0414\u0430\u043d\u043d\u044b\u0435 \u6570\u636e/iob.json",
+    "p/\u0414\u0430\u043d\u043d\u044b\u0435 \u6570\u636e/currenttemp.json",
+    "p/\u0414\u0430\u043d\u043d\u044b\u0435 \u6570\u636e/\u0433\u043b\u044e\u043a\u043e\u0437\u0430 \ud83d\ude00.json",
+    "p/\u0414\u0430\u043d\u043d\u044b\u0435 \u6570\u636e/profile.json",
+    "--auto-sens",
+    "p/\u0414\u0430\u043d\u043d\u044b\u0435 \u6570\u636e/autosens.json",
+    "--meal",
+    "p/\u0414\u0430\u043d\u043d\u044b\u0435 \u6570\u636e/meal.json",
+    "--currentTime",
+    "1795003200000"
+   ],
+   "cwd": ".",
+   "tz": "UTC",
+   "stdin": null,
+   "timeout": 60,
+   "cmp": true,
+   "save": true
+  }
+ ],
+ "checks": [
+  {
+   "id": "K01",
+   "what": "D01 equals output line 0 of B02 (batch on split.jsonl, lines counted from 0)",
+   "a": "D01",
+   "b": "B02",
+   "line": 0,
+   "file": null
+  },
+  {
+   "id": "K02",
+   "what": "D02 equals output line 1 of B02 (batch on split.jsonl, lines counted from 0)",
+   "a": "D02",
+   "b": "B02",
+   "line": 1,
+   "file": null
+  },
+  {
+   "id": "K03",
+   "what": "D03 equals output line 2 of B02 (batch on split.jsonl, lines counted from 0)",
+   "a": "D03",
+   "b": "B02",
+   "line": 2,
+   "file": null
+  },
+  {
+   "id": "K04",
+   "what": "D04 equals output line 3 of B02 (batch on split.jsonl, lines counted from 0)",
+   "a": "D04",
+   "b": "B02",
+   "line": 3,
+   "file": null
+  },
+  {
+   "id": "K05",
+   "what": "D05 equals output line 4 of B02 (batch on split.jsonl, lines counted from 0)",
+   "a": "D05",
+   "b": "B02",
+   "line": 4,
+   "file": null
+  },
+  {
+   "id": "K06",
+   "what": "D06 equals output line 5 of B02 (batch on split.jsonl, lines counted from 0)",
+   "a": "D06",
+   "b": "B02",
+   "line": 5,
+   "file": null
+  },
+  {
+   "id": "K07",
+   "what": "D07 equals output line 6 of B02 (batch on split.jsonl, lines counted from 0)",
+   "a": "D07",
+   "b": "B02",
+   "line": 6,
+   "file": null
+  },
+  {
+   "id": "K08",
+   "what": "D08 equals output line 7 of B02 (batch on split.jsonl, lines counted from 0)",
+   "a": "D08",
+   "b": "B02",
+   "line": 7,
+   "file": null
+  },
+  {
+   "id": "K09",
+   "what": "D09 equals output line 8 of B02 (batch on split.jsonl, lines counted from 0)",
+   "a": "D09",
+   "b": "B02",
+   "line": 8,
+   "file": null
+  },
+  {
+   "id": "K10",
+   "what": "D10 equals output line 9 of B02 (batch on split.jsonl, lines counted from 0)",
+   "a": "D10",
+   "b": "B02",
+   "line": 9,
+   "file": null
+  },
+  {
+   "id": "K11",
+   "what": "D11 equals output line 10 of B02 (batch on split.jsonl, lines counted from 0)",
+   "a": "D11",
+   "b": "B02",
+   "line": 10,
+   "file": null
+  },
+  {
+   "id": "K12",
+   "what": "D12 equals output line 11 of B02 (batch on split.jsonl, lines counted from 0)",
+   "a": "D12",
+   "b": "B02",
+   "line": 11,
+   "file": null
+  },
+  {
+   "id": "KR22322",
+   "what": "D12 equals the stored oref0 output",
+   "a": "D12",
+   "b": null,
+   "line": null,
+   "file": "exp/r-22322.txt"
+  },
+  {
+   "id": "K13",
+   "what": "D13 equals output line 12 of B02 (batch on split.jsonl, lines counted from 0)",
+   "a": "D13",
+   "b": "B02",
+   "line": 12,
+   "file": null
+  },
+  {
+   "id": "KR28557",
+   "what": "D13 equals the stored oref0 output",
+   "a": "D13",
+   "b": null,
+   "line": null,
+   "file": "exp/r-28557.txt"
+  },
+  {
+   "id": "K14",
+   "what": "D14 equals output line 13 of B02 (batch on split.jsonl, lines counted from 0)",
+   "a": "D14",
+   "b": "B02",
+   "line": 13,
+   "file": null
+  },
+  {
+   "id": "KR65907",
+   "what": "D14 equals the stored oref0 output",
+   "a": "D14",
+   "b": null,
+   "line": null,
+   "file": "exp/r-65907.txt"
+  },
+  {
+   "id": "K15",
+   "what": "D15 equals output line 14 of B02 (batch on split.jsonl, lines counted from 0)",
+   "a": "D15",
+   "b": "B02",
+   "line": 14,
+   "file": null
+  },
+  {
+   "id": "KR66816",
+   "what": "D15 equals the stored oref0 output",
+   "a": "D15",
+   "b": null,
+   "line": null,
+   "file": "exp/r-66816.txt"
+  },
+  {
+   "id": "KO1",
+   "what": "O01 equals D02",
+   "a": "O01",
+   "b": "D02",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KO2",
+   "what": "O02 equals D02",
+   "a": "O02",
+   "b": "D02",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KO4",
+   "what": "O04 equals O03",
+   "a": "O04",
+   "b": "O03",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KO6",
+   "what": "O06 equals D02",
+   "a": "O06",
+   "b": "D02",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KO9",
+   "what": "O09 equals output line 0 of B02 (lines counted from 0)",
+   "a": "O09",
+   "b": "B02",
+   "line": 0,
+   "file": null
+  },
+  {
+   "id": "KT1",
+   "what": "T01 equals D02",
+   "a": "T01",
+   "b": "D02",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KT2",
+   "what": "T02 equals T01",
+   "a": "T02",
+   "b": "T01",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KT3",
+   "what": "T03 equals T01",
+   "a": "T03",
+   "b": "T01",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KT4",
+   "what": "T04 equals T01",
+   "a": "T04",
+   "b": "T01",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KT5",
+   "what": "T05 equals T01",
+   "a": "T05",
+   "b": "T01",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KT17",
+   "what": "T17 equals T01",
+   "a": "T17",
+   "b": "T01",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KB60",
+   "what": "output line 0 of B06 (counted from 0) equals the stored oref0 output",
+   "a": "B06",
+   "b": null,
+   "line": 0,
+   "file": "exp/r-22322.txt"
+  },
+  {
+   "id": "KB61",
+   "what": "output line 1 of B06 (counted from 0) equals the stored oref0 output",
+   "a": "B06",
+   "b": null,
+   "line": 1,
+   "file": "exp/r-28557.txt"
+  },
+  {
+   "id": "KB62",
+   "what": "output line 2 of B06 (counted from 0) equals the stored oref0 output",
+   "a": "B06",
+   "b": null,
+   "line": 2,
+   "file": "exp/r-65907.txt"
+  },
+  {
+   "id": "KB63",
+   "what": "output line 3 of B06 (counted from 0) equals the stored oref0 output",
+   "a": "B06",
+   "b": null,
+   "line": 3,
+   "file": "exp/r-66816.txt"
+  },
+  {
+   "id": "KB10",
+   "what": "B10 equals B01",
+   "a": "B10",
+   "b": "B01",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KI3",
+   "what": "I03 equals I01",
+   "a": "I03",
+   "b": "I01",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KV5",
+   "what": "V05 equals V01",
+   "a": "V05",
+   "b": "V01",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KX13",
+   "what": "X13 equals X00",
+   "a": "X13",
+   "b": "X00",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KX20",
+   "what": "X20 equals X00",
+   "a": "X20",
+   "b": "X00",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KX21",
+   "what": "X21 equals X20",
+   "a": "X21",
+   "b": "X20",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KP01",
+   "what": "P01 equals D02",
+   "a": "P01",
+   "b": "D02",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KP02",
+   "what": "P02 equals D02",
+   "a": "P02",
+   "b": "D02",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KP03",
+   "what": "P03 equals D02",
+   "a": "P03",
+   "b": "D02",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KP04",
+   "what": "P04 equals D02",
+   "a": "P04",
+   "b": "D02",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KP05",
+   "what": "P05 equals D02",
+   "a": "P05",
+   "b": "D02",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KP06",
+   "what": "P06 equals D02",
+   "a": "P06",
+   "b": "D02",
+   "line": null,
+   "file": null
+  },
+  {
+   "id": "KP07",
+   "what": "P07 equals D02",
+   "a": "P07",
+   "b": "D02",
+   "line": null,
+   "file": null
+  }
+ ]
+}
