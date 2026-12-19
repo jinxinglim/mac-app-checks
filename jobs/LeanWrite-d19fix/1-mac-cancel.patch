@@ -1,0 +1,67 @@
+diff --git a/SRC/NATIVE/App.m b/SRC/NATIVE/App.m
+index 87ec91d..fa54f7e 100644
+--- a/SRC/NATIVE/App.m
++++ b/SRC/NATIVE/App.m
+@@ -924,7 +924,9 @@ static NSArray<UTType *> *LWOpenTypes(void) {
+     NSString *observed=LWFileDigest(url);
+     if(office && [NSFileManager.defaultManager fileExistsAtPath:url.path] && !LWIsUnchangedOwnFile(url)){
+         NSInteger decision=[self confirmForeignOverwrite:url];
+-        if(decision==2)return [self chooseSaveAs];
++        // Choose New Filename…: chooseSaveAs saves under the new name and shows its own errors.
++        // If it saved nothing (its panel was cancelled), this save ends as a cancel: no alert.
++        if(decision==2 && [self chooseSaveAs])return YES;
+         if(decision!=1){if(error)*error=LWCancelError(@"Save cancelled; the existing file was not changed.");return NO;}
+     }
+     // The document's own LeanWrite or RTF file: has another program changed it
+@@ -933,7 +935,7 @@ static NSArray<UTType *> *LWOpenTypes(void) {
+         NSString *onDisk=LWDiskStamp(url);
+         if(onDisk && ![onDisk isEqual:self.diskStamp]){
+             NSInteger decision=[self confirmChangedOnDisk:url];
+-            if(decision==2)return [self chooseSaveAs];
++            if(decision==2 && [self chooseSaveAs])return YES;   // as above: a cancelled panel is a cancel
+             if(decision!=1){if(error)*error=LWCancelError(@"Save cancelled; the file on disk was not changed.");return NO;}
+         }
+     }
+diff --git a/SRC/NATIVE/ControllerTests.m b/SRC/NATIVE/ControllerTests.m
+index cdf4b10..5854b84 100644
+--- a/SRC/NATIVE/ControllerTests.m
++++ b/SRC/NATIVE/ControllerTests.m
+@@ -37,6 +37,7 @@
+ @end
+ @interface LWTestController : LWController
+ @property NSError *lastError;
++@property NSUInteger errorAlerts;
+ @property NSArray *answers;
+ @property NSString *lastAskTitle;
+ @property NSArray *lastAskLabels;
+@@ -48,7 +49,7 @@
+ @property NSUInteger changedPrompts;
+ @end
+ @implementation LWTestController
+-- (void)showError:(NSError *)error {self.lastError=error;}
++- (void)showError:(NSError *)error {self.lastError=error;self.errorAlerts++;}
+ - (NSInteger)confirmForeignOverwrite:(NSURL *)url {(void)url;self.overwritePrompts++;return self.foreignDecision;}
+ - (BOOL)confirmLossyExport:(NSURL *)url {(void)url;return self.acceptLossy;}
+ - (NSInteger)confirmChangedOnDisk:(NSURL *)url {(void)url;self.changedPrompts++;return self.changedDecision;}
+@@ -186,8 +187,9 @@ int main(int argc,const char *argv[]){@autoreleasepool{
+     [c saveDocument:nil];
+     check(c.overwritePrompts==warnings+1 && [c.state[@"dirty"] boolValue] && [[NSData dataWithContentsOfURL:docx] isEqual:foreignBytes],@"cancel foreign overwrite preserves bytes and unsaved state");
+     check(!c.lastError,@"choosing Cancel in the overwrite question shows no error");
+-    c.foreignDecision=2;NSUInteger choices=c.saveAsCalls;[c saveDocument:nil];
++    c.foreignDecision=2;NSUInteger choices=c.saveAsCalls,alerts=c.errorAlerts;[c saveDocument:nil];
+     check(c.saveAsCalls==choices+1 && [[NSData dataWithContentsOfURL:docx] isEqual:foreignBytes],@"choose-new-filename path leaves original untouched when chooser is cancelled");
++    check(c.errorAlerts==alerts && [c.state[@"dirty"] boolValue],@"cancelling the panel of Choose New Filename shows no alert and keeps the changes");
+     c.foreignDecision=1;c.lastError=nil;choices=c.saveAsCalls;[c saveDocument:nil];
+     check(!c.lastError && ![c.state[@"dirty"] boolValue] && [c.fileURL isEqual:docx] && c.saveAsCalls==choices,@"Save overwrites opened DOCX after consent without invoking Save As");
+     check([[NSData dataWithContentsOfURL:[docx URLByAppendingPathExtension:@"bak"]] isEqual:foreignBytes],@"foreign DOCX backup contains original bytes");
+@@ -318,8 +320,9 @@ int main(int argc,const char *argv[]){@autoreleasepool{
+         [c command:@{@"op":@"replace",@"first":@0,@"last":@0,@"text":@"Mine "} render:YES];
+         c.changedDecision=0;asked=c.changedPrompts;c.lastError=nil;[c saveDocument:nil];
+         check(c.changedPrompts==asked+1 && !c.lastError && [c.state[@"dirty"] boolValue] && [[NSData dataWithContentsOfURL:own] isEqual:outside],[NSString stringWithFormat:@"a .%@ file changed by another program: Save asks, and Cancel keeps the other program's version",ext]);
+-        c.changedDecision=2;NSUInteger chosen=c.saveAsCalls;[c saveDocument:nil];
++        c.changedDecision=2;NSUInteger chosen=c.saveAsCalls,alertsBefore=c.errorAlerts;[c saveDocument:nil];
+         check(c.saveAsCalls==chosen+1 && [[NSData dataWithContentsOfURL:own] isEqual:outside],[NSString stringWithFormat:@"a .%@ file changed by another program: Choose New Filename leaves it alone",ext]);
++        check(c.errorAlerts==alertsBefore && [c.state[@"dirty"] boolValue],[NSString stringWithFormat:@"a .%@ file changed by another program: cancelling the panel of Choose New Filename shows no alert",ext]);
+         c.changedDecision=1;c.lastError=nil;[c saveDocument:nil];
+         check(!c.lastError && ![c.state[@"dirty"] boolValue] && ![[NSData dataWithContentsOfURL:own] isEqual:outside] && [[NSData dataWithContentsOfURL:[own URLByAppendingPathExtension:@"bak"]] isEqual:outside],[NSString stringWithFormat:@"a .%@ file changed by another program: Overwrite saves and keeps the other version as .bak",ext]);
+         asked=c.changedPrompts;[c command:@{@"op":@"replace",@"first":@0,@"last":@0,@"text":@"Again "} render:YES];[c saveDocument:nil];
