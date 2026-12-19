@@ -1,0 +1,2 @@
+{"cmds":[],"type":"batch"}
+{"cmds":[{"id":"floats","name":"floats","source":"state of sensor.t","type":"automation_triggered"},{"call_id":0,"data":{"a":43.0,"b":3.0,"c":25.0,"d_ctrl":4.5,"e_ctrl":3},"domain":"notify","return_response":false,"run_id":0,"service":"x","target":{},"type":"call_service"}],"type":"batch"}

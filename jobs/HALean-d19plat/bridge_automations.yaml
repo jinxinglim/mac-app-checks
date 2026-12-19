@@ -1,0 +1,36 @@
+- id: uni_upper
+  alias: Unicode upper
+  triggers: [{trigger: event, event_type: go}]
+  actions:
+    - action: notify.x
+      data: {m: "{{ 'Ünïcødé 🙂' | upper }}"}
+- id: uni_lower
+  alias: Unicode lower
+  triggers: [{trigger: event, event_type: go}]
+  actions:
+    - action: notify.x
+      data: {m: "{{ states('sensor.u') | lower }}"}
+- id: bright
+  alias: Brightness from a template
+  mode: parallel
+  triggers: [{trigger: event, event_type: go}]
+  actions:
+    - action: light.turn_on
+      target: {entity_id: light.x}
+      data: {brightness_pct: "{{ 50 / 2 }}"}
+- id: floats
+  alias: Floats from a template
+  triggers: [{trigger: state, entity_id: sensor.t}]
+  actions:
+    - action: notify.x
+      data: {a: "{{ states('sensor.t') | float * 2 }}", b: "{{ 6 / 2 }}"}
+- id: dev
+  alias: Device trigger (control, stays in HA)
+  triggers: [{trigger: device, device_id: abc123, domain: light, type: turned_on, entity_id: light.x}]
+  actions: [{action: notify.x, data: {m: dev}}]
+- id: uni_isalpha
+  alias: isalpha on accented text
+  triggers: [{trigger: event, event_type: go}]
+  actions:
+    - action: notify.x
+      data: {m: "{{ states('sensor.u').isalpha() }}"}

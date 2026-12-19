@@ -1,0 +1,6 @@
+{"cmds":[],"type":"batch"}
+{"message":"unknown message type nope","type":"error"}
+{"message":"message without type","type":"error"}
+{"message":"state_changed without entity_id","type":"error"}
+{"message":"message without type","type":"error"}
+{"cmds":[],"type":"batch"}

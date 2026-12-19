@@ -1,0 +1,4 @@
+ad159f07686567e0e9226a21ac1f65ae31d85913a476fbb1fdf1e72df08a1160 https://verilib.org/v2/repo/5471/releases/419c013ccb6889c6959ecb49025a44fd7a4a37d6/files/macos-arm64/HALean-macos-arm64.dmg
+a838f7544dfd8d352a41802de6554195dd9dbc464dc66a3a97c8d6500ef87ab0 https://verilib.org/v2/repo/5471/releases/419c013ccb6889c6959ecb49025a44fd7a4a37d6/files/macos-arm64/HALean-macos-arm64.zip
+6d775355f47c7f2a2b22327571049865180b5c543d7f27c7aaa91d42b1394906 https://verilib.org/v2/repo/5471/releases/419c013ccb6889c6959ecb49025a44fd7a4a37d6/files/macos-arm64/SHA256SUMS
+c94a01b3b82de1652e0b298692f281e25c042641bbc54e37647817760ebd31e0 https://verilib.org/v2/repo/5471/releases/419c013ccb6889c6959ecb49025a44fd7a4a37d6/files/macos-arm64/SHA256SUMS.asc

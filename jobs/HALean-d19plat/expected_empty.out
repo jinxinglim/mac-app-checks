@@ -1,0 +1,4 @@
+{"cmds":[],"type":"batch"}
+{"message":"empty input line: each line must be one JSON input","type":"error"}
+{"cmds":[],"type":"batch"}
+{"message":"input line is not valid JSON (offset 0: expected: null): not json","type":"error"}

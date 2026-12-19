@@ -1,0 +1,4 @@
+{"cmds":[],"type":"batch"}
+{"message":"input line is not valid JSON (offset 0: expected: null): not json","type":"error"}
+{"message":"input line is not valid JSON (offset 0: unexpected input): caf� au lait","type":"error"}
+{"cmds":[],"type":"batch"}
