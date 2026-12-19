@@ -22,7 +22,7 @@ jobs:
       - name: run
         run: |
           export DL="$RUNNER_TEMP/dl" OUT="$RUNNER_TEMP/out" JOBDIR="$GITHUB_WORKSPACE/jobs/$JOB"
-          { sw_vers; uname -m; } > "$OUT/system.txt"
+          { sw_vers || true; uname -a; } > "$OUT/system.txt"
           cd "$RUNNER_TEMP"; set +e; bash "$JOBDIR/run.sh" > "$OUT/stdout.txt" 2>&1; echo $? > "$OUT/exit.txt"; tail -c 3000 "$OUT/stdout.txt"
       - uses: actions/upload-artifact@v4
         if: always()
