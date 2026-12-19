@@ -1,0 +1,4 @@
+934c2b877ae3b41e3ab956f2fe45d616e9b984d3c625ae1cee906a4e3824ae43 https://verilib.org/v2/repo/5503/releases/83fae2772d21641e6a6ccdba1511963b4651e93a/files/macos-arm64/lean-vi-macos-arm64.dmg
+a074ec0242c4314f68cb31cc64adaf493d686d082774061d1837aa37993afe5d https://verilib.org/v2/repo/5503/releases/83fae2772d21641e6a6ccdba1511963b4651e93a/files/macos-arm64/lean-vi-macos-arm64.zip
+6fb88e0084ada9f915189513e3e0973ae9269444ae5f8884826f1e7883327652 https://verilib.org/v2/repo/5503/releases/83fae2772d21641e6a6ccdba1511963b4651e93a/files/macos-arm64/SHA256SUMS
+5da7d1facd1c278ca61c5f528f9e49c7f09d5033660bc30b702571364a968c79 https://verilib.org/v2/repo/5503/releases/83fae2772d21641e6a6ccdba1511963b4651e93a/files/macos-arm64/SHA256SUMS.asc
