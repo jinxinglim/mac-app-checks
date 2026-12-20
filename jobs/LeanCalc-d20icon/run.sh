@@ -17,12 +17,12 @@ let rep = NSBitmapImageRep(data: img.tiffRepresentation!)!
 try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: a[2]))
 S
 swiftc -O icon.swift -o icon || exit 4
-./icon "$APP" "$OUT/before.png"
+./icon "$PWD/$APP" "$OUT/before.png"
 mkdir -p y && ditto "$APP" y/LeanCalc.app && B=y/LeanCalc.app
 cp cand.icns "$B/Contents/Resources/LeanCalc.icns"
 /usr/libexec/PlistBuddy -c 'Add :CFBundleIconFile string LeanCalc.icns' "$B/Contents/Info.plist" || /usr/libexec/PlistBuddy -c 'Set :CFBundleIconFile LeanCalc.icns' "$B/Contents/Info.plist"
 codesign --force --deep -s - "$B" && codesign --verify --deep "$B" && echo "signature ok"
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$B" || true
-./icon "$B" "$OUT/after.png"
+./icon "$PWD/$B" "$OUT/after.png"
 iconutil -c iconset -o "$OUT/cand.iconset" cand.icns && ls -l "$OUT/cand.iconset"
 sips -g pixelWidth -g pixelHeight cand.icns
