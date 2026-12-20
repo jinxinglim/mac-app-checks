@@ -1,0 +1,5 @@
+ae89f2e691f2dc081ca0f67bdacfc99841098a31c8d20d2820ecc440a786f184 https://verilib.org/v2/repo/5555/releases/9379df1d98462491e8d213ba118fb36e9e1f35ff/files/macos-arm64/LeanPDF-macos-arm64-unsigned.zip
+1e046f3e7d34390d38a2459e6a7034a28f5cbb361806c9cfebcc5d473697fa0d https://verilib.org/v2/repo/5555/releases/9379df1d98462491e8d213ba118fb36e9e1f35ff/files/macos-arm64/LeanPDF-macos-arm64.dmg
+59a436f1069de023eab71cd7c7eee69d51ac3d61a7e1cb304ffbd78377de5d21 https://verilib.org/v2/repo/5555/releases/9379df1d98462491e8d213ba118fb36e9e1f35ff/files/macos-arm64/LeanPDF-macos-arm64.zip
+39410afe828364e0f13c7fa159985febd9d84b3470df68a07b2aba9405fd5460 https://verilib.org/v2/repo/5555/releases/9379df1d98462491e8d213ba118fb36e9e1f35ff/files/macos-arm64/SHA256SUMS
+95420db4ca3dc03fe4a0385a2efea10a352c14cc458cf03230326242d7cab44b https://verilib.org/v2/repo/5555/releases/9379df1d98462491e8d213ba118fb36e9e1f35ff/files/macos-arm64/SHA256SUMS.asc
