@@ -1,0 +1,5 @@
+428aa87d20270b40a3a0eeeeab3760a9d8840acf5aa3b8623bb58c627de479f9 https://verilib.org/v2/repo/5500/releases/c986fe1bddca3198be147c1a74584a4c28d43deb/files/macos-arm64/leangrep-macos-arm64.dmg
+659dae4f679636a6e40114408bf51bfab162ec2bb94f19a74fd812e191f097aa https://verilib.org/v2/repo/5500/releases/c986fe1bddca3198be147c1a74584a4c28d43deb/files/macos-arm64/leangrep-macos-arm64.zip
+ee2c219c577a6dcbb6d92cde3d90f08d5344c25a01303faae5b5b5caebcf4b99 https://verilib.org/v2/repo/5500/releases/c986fe1bddca3198be147c1a74584a4c28d43deb/files/macos-arm64/leangrep-macos-arm64-unsigned.zip
+a7bf082ef9f319c10f7c4bbbc150daba132ed139645a765b2fac154a3be3b6e5 https://verilib.org/v2/repo/5500/releases/c986fe1bddca3198be147c1a74584a4c28d43deb/files/macos-arm64/SHA256SUMS
+d279ed5b28b14735f7276cdf42e26e1d2dcb127776c4ac43278ad75915a35ed3 https://verilib.org/v2/repo/5500/releases/c986fe1bddca3198be147c1a74584a4c28d43deb/files/macos-arm64/SHA256SUMS.asc
