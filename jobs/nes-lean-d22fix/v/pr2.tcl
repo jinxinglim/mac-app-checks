@@ -114,11 +114,11 @@ proc toggle_pause {} {
 proc set_size {n} {
     set ::size $n
     nes_size $n
-    wm resizable . 1 1
+    # On the Mac a window that cannot be resized by hand keeps its old size when the new one reaches past
+    # the screen, and shows a corner of the picture. So it may be resized while its size changes.
+    if {$::system eq "aqua"} { wm resizable . 1 1 }
     .c configure -width [expr {256 * $n}] -height [expr {240 * $n}]
-    update idletasks
-    wm resizable . 0 0
-    after 700 {puts stderr "size $::size: geometry [wm geometry .] wanted [winfo reqwidth .]x[winfo reqheight .] canvas [winfo width .c]x[winfo height .c] max [wm maxsize .] min [wm minsize .]"}
+    if {$::system eq "aqua"} { update idletasks; wm resizable . 0 0 }
     if {[llength [.c find withtag start]]} { start_screen }
     if {[llength [.c find withtag paused]]} {
         .c delete paused

@@ -4,7 +4,7 @@ OUT=${OUT:-$PWD/out}; DL=${DL:-$PWD}; JOBDIR=${JOBDIR:-$(cd "$(dirname "$0")" &&
 W=$(mktemp -d /tmp/nes-size.XXXXXX); W=$(cd "$W" && pwd -P); T="$W/t"; mkdir -p "$OUT" "$T" "$W/bin"
 cp "$JOBDIR"/own/*.nes "$T/"
 clang -O1 -Wno-deprecated-declarations -framework ApplicationServices -o "$W/bin/helper" "$JOBDIR/helper.c"; echo "helper: exit=$?"
-for v in published pr a b c; do
+for v in published pr2; do
   mkdir -p "$W/$v"; ditto -x -k "$DL/LeanNES-macos-arm64.zip" "$W/$v"
   [ $v = published ] && continue
   cp "$JOBDIR/v/$v.tcl" "$W/$v/LeanNES.app/Contents/Resources/window.tcl"

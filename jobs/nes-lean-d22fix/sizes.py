@@ -33,23 +33,37 @@ def dialog_opens(pid):
     return found
 
 
+def place_low(pid, y):
+    osa(one(pid) + "set position of window 1 to {200, %d}" % y)
+    time.sleep(0.8)
+    log("  window put low on the screen: %s" % (main_window(pid),))
+
+
+run(["system_profiler", "SPDisplaysDataType"], lines=20)
 for turn in (1, 2):
-    for v in ("published", "pr", "a", "b", "c"):
+    for v in ("published", "pr2"):
         app = os.path.join(os.environ["W"], v, "LeanNES.app")
         step("%s-%d" % (v, turn), "round %d" % turn)
         try:
             pid = launch(app=app, file=GAME)
-            sizes(pid, (1, 3, 2, 1, 2), v + " round %d, in a game" % turn)
+            sizes(pid, (1, 3, 2, 1, 4, 1, 2), v + " round %d, in a game" % turn)
+            quick(pid, "after that")
+            menu(pid, "View", "Size 1×")
+            time.sleep(1)
+            place_low(pid, 380)
+            sizes(pid, (2,), v + " round %d, in a game, window low on the screen (size 2 fits the screen)" % turn)
+            shot(v + "-low-size-2")
             quick(pid, "after that")
             errors()
             stop_started()
             pid = launch(app=app)
             sizes(pid, (1, 3), v + " round %d, start screen" % turn)
-            if turn == 1:
-                shot(v + "-start-size-3")
-            log("RESULT %s round %d: the button opens the file window at size 3: %s" % (v, turn, dialog_opens(pid)))
-            sizes(pid, (2,), v + " round %d, start screen after the button" % turn)
+            shot(v + "-start-size-3")
+            sizes(pid, (2,), v + " round %d, start screen" % turn)
             log("RESULT %s round %d: the button opens the file window at size 2: %s" % (v, turn, dialog_opens(pid)))
+            osa(one(pid) + "set size of window 1 to {700, 600}")
+            time.sleep(0.6)
+            log("  resized by hand (should not change): %s" % (main_window(pid),))
             errors()
         except Exception:
             log("step stopped:\n" + traceback.format_exc())
