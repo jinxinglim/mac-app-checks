@@ -1,4 +1,4 @@
-3ce45b4185f7352326914edb39a95b5cbad5fe1ddd3412ceec0fff509d674abc https://verilib.org/v2/repo/5496/releases/f5ee0f4cfc3cb0c229671ce0d9cf2a509e89ffc9/files/macos-arm64/leanzip-macos-arm64.dmg
+21a35c24454b73e88ee19c8aa1465e5a5e202aeac736f0434b6b0297a82f8f57 https://verilib.org/v2/repo/5496/releases/f5ee0f4cfc3cb0c229671ce0d9cf2a509e89ffc9/files/macos-arm64/leanzip-macos-arm64.dmg
 b9b0582d8fa02db952fbfdbac85ef08f97c3e3f9ce9ca51080b6a7eb12d63b15 https://verilib.org/v2/repo/5496/releases/f5ee0f4cfc3cb0c229671ce0d9cf2a509e89ffc9/files/macos-arm64/leanzip-macos-arm64.zip
-89a152d0e40ea707df34bc876e546df5e4b1fc59bc924f9fc284dd3ed76d74cc https://verilib.org/v2/repo/5496/releases/f5ee0f4cfc3cb0c229671ce0d9cf2a509e89ffc9/files/macos-arm64/SHA256SUMS
-5ccb09111005dd7a6d1c54d5530cc0c801790bf28ce22f3518fc93ab197b2787 https://verilib.org/v2/repo/5496/releases/f5ee0f4cfc3cb0c229671ce0d9cf2a509e89ffc9/files/macos-arm64/SHA256SUMS.asc
+54274ba213ae1c2f6d0745ba1aae6f7165a8a0f8e8f75360dccab32eac0678a5 https://verilib.org/v2/repo/5496/releases/f5ee0f4cfc3cb0c229671ce0d9cf2a509e89ffc9/files/macos-arm64/SHA256SUMS
+b8511e163b9020383ea8e40fbc3190d6c62234f9a2188cd360ba7eaeb89bbb04 https://verilib.org/v2/repo/5496/releases/f5ee0f4cfc3cb0c229671ce0d9cf2a509e89ffc9/files/macos-arm64/SHA256SUMS.asc
