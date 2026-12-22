@@ -1,0 +1,12 @@
+{
+  "network": {
+    "name": "offline-test",
+    "chainId": "81234567"
+  },
+  "signers": [
+    {
+      "address": "0x880F183CA86066cEb4d1bef3d760140523CAe439",
+      "activeFrom": "2024-01-01T00:00:00Z"
+    }
+  ]
+}

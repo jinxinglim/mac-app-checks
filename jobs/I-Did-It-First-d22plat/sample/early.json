@@ -1,0 +1,27 @@
+{
+  "packageKind": "evidence_before_finality",
+  "protocol": "baif-timestamp-ethereum-v1",
+  "documentSha256": "e6719dc8e277acb28c57a5d64d2b273a1544206c8d003c729aa1f8b090f54394",
+  "opening": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "commitment": "3446b659df2cd8eadea7f2b0ed7828ad62b70d14d594a345b14ea9bb2afcd1dd",
+  "network": {
+    "name": "offline-test",
+    "chainId": "81234567"
+  },
+  "transaction": {
+    "raw": "0x02f8b88404d78a8780010a82c35094880f183ca86066ceb4d1bef3d760140523cae43980b851424149462d54533a626c696e643a76313a33343436623635396466326364386561646561376632623065643738323861643632623730643134643539346133343562313465613962623261666364316464c001a00f6328ec2c1789ed59abbf4ddc4bedba24e04cad7096ffc9325b3231cf30fd55a07ec6dfa554c4cc126304f9ea7f43fae8bdaf0770a7a82c99e2709c0f05cd8c08",
+    "hash": "0x6f82569cb4a49d7cebfa9f681c7af1dba9083021f83bf49e863c9b7f956d8636",
+    "sender": "0x880F183CA86066cEb4d1bef3d760140523CAe439",
+    "nonce": "0"
+  },
+  "inclusion": {
+    "blockNumber": "10",
+    "blockHash": "0x3333333333333333333333333333333333333333333333333333333333333333",
+    "transactionIndex": "0",
+    "blockTime": "2024-01-01T00:00:00Z",
+    "gasUsed": "24240",
+    "effectiveGasPrice": "2"
+  },
+  "finality": null,
+  "generatedAt": "2024-01-01T00:10:00Z"
+}

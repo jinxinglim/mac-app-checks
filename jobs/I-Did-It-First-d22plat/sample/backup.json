@@ -1,0 +1,15 @@
+{
+  "packageKind": "pending_record_backup",
+  "protocol": "baif-timestamp-ethereum-v1",
+  "documentSha256": "e6719dc8e277acb28c57a5d64d2b273a1544206c8d003c729aa1f8b090f54394",
+  "opening": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "commitment": "3446b659df2cd8eadea7f2b0ed7828ad62b70d14d594a345b14ea9bb2afcd1dd",
+  "network": {
+    "name": "offline-test",
+    "chainId": "81234567"
+  },
+  "transaction": null,
+  "inclusion": null,
+  "finality": null,
+  "generatedAt": "2024-01-01T00:10:00Z"
+}

@@ -1,0 +1,4 @@
+e8e1fe78ba53335e5cff731d0119f79d584edf80e57ce642d8950cf423d161ac https://verilib.org/v2/repo/5570/releases/a26032209c3f3c4aad7b68d42fca386bb9557070/files/macos-arm64/baif-verify-lean-macos-arm64.dmg
+ab0d21eeb02c9ec2390afa76fb3c3df50e9ac0acd36833aa308d4c53f8fa5f88 https://verilib.org/v2/repo/5570/releases/a26032209c3f3c4aad7b68d42fca386bb9557070/files/macos-arm64/baif-verify-lean-macos-arm64.zip
+b6911d7cce5d378957994568165e0c812c8347b81e7ba7dd6908e28ab1a3b876 https://verilib.org/v2/repo/5570/releases/a26032209c3f3c4aad7b68d42fca386bb9557070/files/macos-arm64/SHA256SUMS
+11e36af1fe1afd0d9e48979dd9d3546ffe4941117b552e2c149362190fc6cb8c https://verilib.org/v2/repo/5570/releases/a26032209c3f3c4aad7b68d42fca386bb9557070/files/macos-arm64/SHA256SUMS.asc
