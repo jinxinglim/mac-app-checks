@@ -192,6 +192,8 @@ bind . <KeyPress> {
     }
 }
 bind . <KeyRelease> { if {[nes_key %K 0]} break }
+# Windows reports the release of the right Shift key as the left one; without this, Select stays pressed.
+if {$system eq "win32"} { bind . <KeyRelease-Shift_L> { nes_key Shift_R 0; break } }
 bind . <FocusOut> { nes_release_all }
 bind . <$mod-o> { open_game; break }
 bind . <$mod-O> { open_game; break }
