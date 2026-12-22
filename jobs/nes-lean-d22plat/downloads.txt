@@ -1,0 +1,4 @@
+8f60d8574bee074910e6bd95bed23761b79a075594740978acab640c351546b4 https://verilib.org/v2/repo/5475/releases/bb6507c4690bae4a7c99877f315911c15b8c786f/files/macos-arm64/LeanNES-macos-arm64.dmg
+c86050153d7fa75c167e09c52234074ca19c4b8bf64a8d7c3cdfb4e7e59442a4 https://verilib.org/v2/repo/5475/releases/bb6507c4690bae4a7c99877f315911c15b8c786f/files/macos-arm64/LeanNES-macos-arm64.zip
+4793e84208e57f716dd0e3990c925e88fe4379f6fc39d4a42bf61be908c03ada https://verilib.org/v2/repo/5475/releases/bb6507c4690bae4a7c99877f315911c15b8c786f/files/macos-arm64/SHA256SUMS
+ee3c743a55a2fdba5d44b025312573ce311647c919a1f342739ddfc93e2ec69e https://verilib.org/v2/repo/5475/releases/bb6507c4690bae4a7c99877f315911c15b8c786f/files/macos-arm64/SHA256SUMS.asc
