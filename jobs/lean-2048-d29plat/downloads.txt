@@ -1,0 +1,4 @@
+46e83d56a1ccac60b6438301c233b88aa284e16accc4c466694a72e63836572d https://verilib.org/v2/repo/5539/releases/a6a6c4e673b7fa589c826338a619278135e89bb2/files/macos-arm64/Lean2048-macos-arm64.dmg
+14b80dc66497493a619bd0e5e6acd1bde8bc74ac48f5cd8b67115f11e532d2c5 https://verilib.org/v2/repo/5539/releases/a6a6c4e673b7fa589c826338a619278135e89bb2/files/macos-arm64/Lean2048-macos-arm64.zip
+df31db41ca22d7d747d42372ea236e5fd7f3b8638e46ff9d0e9d97bfbbc8f8e4 https://verilib.org/v2/repo/5539/releases/a6a6c4e673b7fa589c826338a619278135e89bb2/files/macos-arm64/SHA256SUMS
+654ba0f2b480276fe43d0a46458199a5fa0723f0de19244a506c090cdc2936a6 https://verilib.org/v2/repo/5539/releases/a6a6c4e673b7fa589c826338a619278135e89bb2/files/macos-arm64/SHA256SUMS.asc
