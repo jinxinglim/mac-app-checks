@@ -1,0 +1,17 @@
+name = "notebook"
+defaultTargets = ["notebook"]
+
+[[require]]
+name = "lean-gtk"
+path = "../lean-gtk"
+
+[[lean_lib]]
+name = "Notebook"
+
+[[lean_exe]]
+name = "notebook"
+root = "Main"
+
+[[lean_exe]]
+name = "check"
+root = "Check"
